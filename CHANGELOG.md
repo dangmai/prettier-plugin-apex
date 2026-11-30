@@ -1,3 +1,9 @@
+# Unreleased
+
+## Internal Changes
+
+- Remove unused JAXB dependencies from the HTTP server ([issue](https://github.com/dangmai/prettier-plugin-apex/issues/2474)).
+
 # 2.4.0
 
 ## Formatting Changes

@@ -145,7 +145,6 @@ dependencies {
   implementation project(':parser')
   testImplementation(testFixtures(project(":parser")))
 
-  implementation("javax.xml.bind:jaxb-api:2.3.1")
   implementation("org.slf4j:slf4j-api:${slf4jVersion}")
   implementation("org.slf4j:slf4j-simple:${slf4jVersion}")
   implementation("org.eclipse.jetty:jetty-server:${jettyVersion}")
@@ -156,12 +155,6 @@ dependencies {
   implementation("org.glassfish.jersey.containers:jersey-container-jetty-http:${jerseyVersion}")
   implementation("org.glassfish.jersey.media:jersey-media-json-jackson:${jerseyVersion}")
   implementation("org.glassfish.jersey.inject:jersey-hk2:${jerseyVersion}")
-
-  // https://mvnrepository.com/artifact/jakarta.activation/jakarta.activation-api
-  implementation("jakarta.activation:jakarta.activation-api:2.1.4")
-
-  // https://mvnrepository.com/artifact/org.glassfish.jaxb/jaxb-runtime
-  implementation("org.glassfish.jaxb:jaxb-runtime:4.0.9")
 
   // https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api
   testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
