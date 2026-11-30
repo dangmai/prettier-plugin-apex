@@ -1,10 +1,8 @@
 package net.dangmai.serializer;
 
 import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -15,8 +13,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
 import org.apache.commons.io.FileUtils;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -35,18 +31,6 @@ public class TestUtilities {
       } catch (JSONException ex1) {
         return false;
       }
-    }
-    return true;
-  }
-
-  public static boolean isXmlValid(String test) {
-    try {
-      DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-      DocumentBuilder db = dbf.newDocumentBuilder();
-      InputStream inputStream = new ByteArrayInputStream(test.getBytes());
-      db.parse(inputStream);
-    } catch (Exception ex) {
-      return false;
     }
     return true;
   }
@@ -70,10 +54,6 @@ public class TestUtilities {
       .filter(file -> file.isDirectory())
       .flatMap(dir -> Arrays.stream(dir.listFiles()))
       .filter(file -> file.isFile() && file.getName().endsWith(".cls"))
-      // Currently there's an issue with XML serializer - it generates
-      // non-compliant characters for \u0000-type characters, so we skip
-      // the unicode test file for now
-      .filter(f -> f.getName().indexOf("Unicode") == -1)
       .collect(Collectors.toList());
     return files;
   }
