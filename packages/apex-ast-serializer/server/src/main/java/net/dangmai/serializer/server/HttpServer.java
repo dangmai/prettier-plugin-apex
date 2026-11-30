@@ -106,6 +106,11 @@ public class HttpServer {
         "jersey.config.server.provider.packages",
         "net.dangmai.serializer.server.resources"
       );
+      // No JAXB implementation on the classpath, so skip WADL and its startup warning
+      servletHolder.setInitParameter(
+        "jersey.config.server.wadl.disableWadl",
+        "true"
+      );
       Sequence handlerSequence = new Sequence();
       if (cmd.hasOption("c")) {
         CrossOriginHandler crossOriginHandler = new CrossOriginHandler();
