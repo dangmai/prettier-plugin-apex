@@ -844,15 +844,13 @@ class Comments {
     seeAllData=true // Method annotation inline comment 1
     //isParallel = false // Method annotation inline comment 2
   )
-  void methodAnnotationInlineComment() {
-  }
+  void methodAnnotationInlineComment() {}
 
   @isTest(
     seeAllData=true /* Method annotation block comment 1 */
     /*isParallel = false // Method annotation block comment 2 */
   )
-  void methodAnnotationBlockComment() {
-  }
+  void methodAnnotationBlockComment() {}
 }
 // Trailing Inline Comment
 

@@ -1,5 +1,9 @@
 # Unreleased
 
+## Formatting Changes
+
+- Print empty class, constructor, and method bodies as `{}` ([issue](https://github.com/dangmai/prettier-plugin-apex/issues/1950)).
+
 ## Internal Changes
 
 - Remove unused JAXB dependencies from the HTTP server ([issue](https://github.com/dangmai/prettier-plugin-apex/issues/2474)).

@@ -1,2 +1,1 @@
-public class PublicEmptyClass {
-}
+public class PublicEmptyClass {}

@@ -1,4 +1,3 @@
-class ClassDeclarationWithBlockComment {
-}
+class ClassDeclarationWithBlockComment {}
 
 /* Test comment */
