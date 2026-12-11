@@ -1,2 +1,1 @@
-class EmptyClass {
-}
+class EmptyClass {}

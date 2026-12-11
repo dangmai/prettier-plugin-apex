@@ -1,4 +1,3 @@
-class ClassDeclarationWithMixedComments {
-} // Trailing Comment
+class ClassDeclarationWithMixedComments {} // Trailing Comment
 /* Block comment 1 */
 // Another Trailing Comment

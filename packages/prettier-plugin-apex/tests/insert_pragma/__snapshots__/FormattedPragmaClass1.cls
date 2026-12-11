@@ -1,4 +1,3 @@
 /** @format */
 
-class PragmaClass {
-}
+class PragmaClass {}

@@ -1,3 +1,2 @@
 /** @format */
-class ClassWithShortFormatPragma {
-}
+class ClassWithShortFormatPragma {}

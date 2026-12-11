@@ -311,8 +311,7 @@ class Conditional extends Object {
     ].size() > [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId];
   }
 
-  void triggerVariableExpr_inOtherSuite() {
-  }
+  void triggerVariableExpr_inOtherSuite() {}
 
   void packageVersionExpression() {
     Package.Version.Request;
@@ -767,11 +766,9 @@ class Conditional extends Object {
     ].size() > 0;
   }
 
-  void javaMethodCallExpression_notNeeded() {
-  }
+  void javaMethodCallExpression_notNeeded() {}
 
-  void javaVariableExpression_notNeeded() {
-  }
+  void javaVariableExpression_notNeeded() {}
 
   void superVariableExpression() {
     super.methodCall();
@@ -840,11 +837,9 @@ class Conditional extends Object {
       .Name.Name.toString();
   }
 
-  void soqlExpression_inOtherSuite() {
-  }
+  void soqlExpression_inOtherSuite() {}
 
-  void soslExpression_inOtherSuite() {
-  }
+  void soslExpression_inOtherSuite() {}
 
   class InnerClass extends ExpressionClass {
     InnerClass() {

@@ -1,3 +1,2 @@
 /** @prettier */
-class ClassWithShortPrettierPragma {
-}
+class ClassWithShortPrettierPragma {}

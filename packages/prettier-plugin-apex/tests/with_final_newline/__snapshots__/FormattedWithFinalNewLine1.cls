@@ -1,2 +1,1 @@
-class WithFinalNewLine {
-}
+class WithFinalNewLine {}

@@ -11,6 +11,7 @@
   - Statements starting with a SOQL/SOSL query keep `[` on the first line when they don't fit ([#573](https://github.com/dangmai/prettier-plugin-apex/issues/573)).
   - Nested ternaries are indented like Prettier 3.
   - Multiple variable declarators go on separate lines when any has a value.
+- Print empty class, constructor, and method bodies as `{}` ([#1950](https://github.com/dangmai/prettier-plugin-apex/issues/1950)) - thanks to @gezerui888.
 
 ## Internal Changes
 

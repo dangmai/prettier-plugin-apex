@@ -1,5 +1,4 @@
 /**
  * @format
  */
-class ClassWithFormatPragma {
-}
+class ClassWithFormatPragma {}

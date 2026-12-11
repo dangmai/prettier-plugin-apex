@@ -1,3 +1,2 @@
 @IsTest
-class TestClass {
-}
+class TestClass {}

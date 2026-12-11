@@ -1,3 +1,2 @@
 @IsTest(SeeAllData=false)
-class AnnotatedFalseParamClass {
-}
+class AnnotatedFalseParamClass {}

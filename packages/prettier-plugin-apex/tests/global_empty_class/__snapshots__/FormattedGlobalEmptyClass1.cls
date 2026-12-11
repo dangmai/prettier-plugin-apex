@@ -1,2 +1,1 @@
-global class GlobalEmptyClass {
-}
+global class GlobalEmptyClass {}

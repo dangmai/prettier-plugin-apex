@@ -1,4 +1,3 @@
 class InlineTrailingCommentsAfterClass { // Inline Comment
-  public InlineTrailingCommentsAfterClass() {
-  }
+  public InlineTrailingCommentsAfterClass() {}
 }
