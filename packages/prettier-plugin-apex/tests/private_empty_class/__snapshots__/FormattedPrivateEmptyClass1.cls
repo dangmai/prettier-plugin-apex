@@ -1,2 +1,1 @@
-private class PrivateEmptyClass {
-}
+private class PrivateEmptyClass {}

@@ -1,4 +1,3 @@
 class BlockTrailingCommentAfterClass /* Block Comment */ {
-  public BlockTrailingCommentsAfterClass() {
-  }
+  public BlockTrailingCommentsAfterClass() {}
 }

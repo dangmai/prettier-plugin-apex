@@ -52,8 +52,8 @@ type PrintFn = (path: AstPath) => Doc;
  * it as the full enriched node union, which lets `@class` checks and discriminant
  * narrowing work. Returns null at the root.
  */
-function getParentNode(path: AstPath): EnrichedApexNode | null {
-  return path.getParentNode() as EnrichedApexNode | null;
+function getParentNode(path: AstPath, count = 0): EnrichedApexNode | null {
+  return path.getParentNode(count) as EnrichedApexNode | null;
 }
 
 function indentConcat(docs: Doc[]): Doc {
@@ -763,11 +763,11 @@ function handleClassDeclaration(
   parts.push(" ");
   parts.push("{");
   if (danglingCommentDocs.length > 0) {
-    parts.push(indent([hardline, ...danglingCommentDocs]));
+    parts.push(indent([hardline, ...danglingCommentDocs]), hardline);
   } else if (memberDocs.length > 0) {
-    parts.push(indent([hardline, ...memberDocs]));
+    parts.push(indent([hardline, ...memberDocs]), hardline);
   }
-  parts.push([hardline, "}"]);
+  parts.push("}");
   return parts;
 }
 
@@ -1263,6 +1263,11 @@ function handleBlockStatement(
         parts.push(hardline);
       }
     }
+  } else if (
+    getParentNode(path, 1)?.["@class"] === APEX_TYPES.METHOD_DECLARATION
+  ) {
+    // Method and constructor bodies sit under stmnt.value.
+    return "{}";
   }
   parts.push(dedent(hardline));
   parts.push("}");

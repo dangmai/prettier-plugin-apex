@@ -19,8 +19,7 @@ class EmptyLine {
 
   enum NUMBER {
   }
-  void blockStatement() {
-  }
+  void blockStatement() {}
 
   void variableDeclarations() {
     Integer a = 1;
@@ -54,8 +53,7 @@ class EmptyLine {
 
     i--;
   }
-  void blockStatementWithoutEmptyLine() {
-  }
+  void blockStatementWithoutEmptyLine() {}
   void dmlInsert() {
     insert a;
 
@@ -229,11 +227,9 @@ class EmptyLine {
   }
 
   class ClassDeclaration {
-    class InnerClassMember {
-    }
+    class InnerClassMember {}
 
-    class InnerClassMemberTwo {
-    }
+    class InnerClassMemberTwo {}
   }
 
   class InnerClassTwo {

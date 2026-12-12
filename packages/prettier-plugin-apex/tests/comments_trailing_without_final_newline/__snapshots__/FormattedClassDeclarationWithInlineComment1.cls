@@ -1,3 +1,2 @@
-class ClassDeclarationWithInlineComment {
-}
+class ClassDeclarationWithInlineComment {}
 // Test comment
