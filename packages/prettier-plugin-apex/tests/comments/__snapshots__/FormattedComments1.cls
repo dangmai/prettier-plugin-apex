@@ -20,6 +20,9 @@ class Comments {
   void assignmentComments() {
     Integer a /* comment */ = 1;
     Integer b = 1; // comment
+    Integer c =
+      // comment
+      1;
 
     Integer a = 1; // Trailing Comment 1
     Integer b = 2;

@@ -31,12 +31,25 @@ class Conditional extends Object {
       WHERE Name = 'Super Long Name That Will Break On Its Own'
     ]
     .Name = 'Hello';
+
     [
       SELECT Id
       FROM Contact
       WHERE Name = 'Super Long Name That Will Break On Its Own'
     ]
     .size() - 1;
+
+    [
+      SELECT Id, Name
+      FROM Account
+      WHERE Name = 'Super Long Id That Will Break On Its Own'
+    ]
+    .Name = [
+      SELECT Id, Name
+      FROM Account
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ]
+    .Name;
   }
 
   void ternaryExpression() {
@@ -186,6 +199,32 @@ class Conditional extends Object {
           'Another Super Duper Long String That Will Break For Sure And Make This Line Go Very Long'
         )
         .get('Yet Another Variable To Help Breaking');
+    Boolean hasFoo =
+      [
+        SELECT Boolean__c
+        FROM Saaaa__c
+        WHERE Acc__c = :accntId
+      ]
+      .Boolean__c &&
+      ([
+        SELECT Id, Name, Boolean__c
+        FROM Saaaaasdasdasddsasdasdd__c
+        WHERE Acc__c = :accntId
+      ]
+      .size() > [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size());
+    Boolean hasFoo =
+      ([
+        SELECT Boolean__c
+        FROM Saaaa__c
+        WHERE Acc__c = :accntId
+      ]
+      .Boolean__c && false) &&
+      ([
+        SELECT Id, Name, Boolean__c
+        FROM Saaaaasdasdasddsasdasdd__c
+        WHERE Acc__c = :accntId
+      ]
+      .size() > [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size());
 
     Boolean myVeryLongBooleanVariable =
       anExtremelyVeryLongVariable >
@@ -247,6 +286,24 @@ class Conditional extends Object {
         WHERE Name = 'Super Long Name That Will Break On Its Own'
       ][0]
       .Id != null;
+
+    Boolean hasFoo =
+      [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() > 0;
+    Boolean hasFoo =
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaasssssssssssssssaasssaaaaaa >
+      0;
+    Boolean hasFoo =
+      [SELECT Id FROM Saaaaaaaaaaaa__c WHERE Acc__c = :accntId] > 0;
+    Boolean hasFoo =
+      [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() >
+      sijdjosdijosadjsoajdsaoid.sdhuewidhjwieojfoewjfioejwfojsajdosjaikdisaojosajid();
+
+    Boolean hasFoo =
+      [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() >
+      [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size()[0];
+    Boolean hasFoo =
+      [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() >
+      [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId];
   }
 
   void triggerVariableExpr_inOtherSuite() {
@@ -410,6 +467,14 @@ class Conditional extends Object {
       'A Super Long String That Will Break The Outer Parent And Lead To Complicated Result'
     );
 
+    // The following two lines are parsed differently by jorje.
+    // They're both variable declaration, but the method call expressions are different.
+    // The first one is a method call with 3 names: anotherVariableName, VeryLongPropertyMember, and get.
+    // The second one is a method call with 1 name: get, and the other arguments are turned into variable expressions.
+    // Because of that, the first one is not broken after format, but the second one is.
+    // The second one gets formatted similarly to the issue #69, however, it
+    // is not a bug because the only way it gets formatted that way is if the
+    // user adds the newlines themselves.
     VeryLongOuterClassName.VeryLongInnerClassName variableName = anotherVariable.veryLongPropertyMember.get(
       accountId
     );
@@ -471,6 +536,28 @@ class Conditional extends Object {
         'sixthParam'
       );
 
+    Boolean b = [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ]
+      .size();
+    Boolean b = [SELECT Id FROM Contact]
+      .size()
+      .size()
+      .size()
+      .size()
+      .size()
+      .size();
+    Boolean b = [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ]
+      .size()
+      .size()
+      .size()
+      .size();
     Boolean b =
       [
         SELECT Id
@@ -484,6 +571,218 @@ class Conditional extends Object {
         FROM Contact
         WHERE Name = 'Super Long Name That Will Break On Its Own'
       ][0]
+      .size() > 0;
+    Boolean b =
+      [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ][
+        superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+      ]
+      .size() > 0;
+
+    System.debug(
+      [
+          SELECT Id
+          FROM Contact
+          WHERE Name = 'Super Long Name That Will Break On Its Own'
+        ]
+        .size()
+    );
+
+    b = [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ]
+      .size();
+    b = [SELECT Id FROM Contact].size().size().size().size().size().size();
+    b = [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ]
+      .size()
+      .size()
+      .size()
+      .size();
+    b =
+      [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ]
+      .size() > 0;
+    b =
+      [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ][0]
+      .size() > 0;
+    b =
+      [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ][
+        superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+      ]
+      .size() > 0;
+
+    [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ]
+      .size();
+    [SELECT Id FROM Contact].size().size().size().size().size().size();
+    [
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ]
+      .size()
+      .size()
+      .size()
+      .size();
+    [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ]
+    .size() > 0;
+    [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ][0]
+    .size() > 0;
+    [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ][
+      superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+    ]
+    .size() > 0;
+
+    Boolean b = [
+        FIND
+          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+        IN ALL FIELDS
+      ]
+      .size();
+    Boolean b = [FIND '' IN ALL FIELDS].size().size().size().size().size();
+    Boolean b = [
+        FIND
+          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+        IN ALL FIELDS
+      ]
+      .size()
+      .size()
+      .size()
+      .size();
+    Boolean b =
+      [
+          FIND
+            'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+          IN ALL FIELDS
+        ]
+        .size() > 0;
+    Boolean b =
+      [
+          FIND
+            'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+          IN ALL FIELDS
+        ][0]
+        .size() > 0;
+    Boolean b =
+      [
+          FIND
+            'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+          IN ALL FIELDS
+        ][
+          superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+        ]
+        .size() > 0;
+
+    b = [
+        FIND
+          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+        IN ALL FIELDS
+      ]
+      .size();
+    b = [FIND '' IN ALL FIELDS].size().size().size().size().size();
+    b = [
+        FIND
+          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+        IN ALL FIELDS
+      ]
+      .size()
+      .size()
+      .size()
+      .size();
+    b =
+      [
+          FIND
+            'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+          IN ALL FIELDS
+        ]
+        .size() > 0;
+    b =
+      [
+          FIND
+            'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+          IN ALL FIELDS
+        ][0]
+        .size() > 0;
+    b =
+      [
+          FIND
+            'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+          IN ALL FIELDS
+        ][
+          superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+        ]
+        .size() > 0;
+
+    [
+        FIND
+          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+        IN ALL FIELDS
+      ]
+      .size();
+    [FIND '' IN ALL FIELDS].size().size().size().size().size();
+    [
+        FIND
+          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+        IN ALL FIELDS
+      ]
+      .size()
+      .size()
+      .size()
+      .size();
+    [
+        FIND
+          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+        IN ALL FIELDS
+      ]
+      .size() > 0;
+    [
+        FIND
+          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+        IN ALL FIELDS
+      ][0]
+      .size() > 0;
+    [
+        FIND
+          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+        IN ALL FIELDS
+      ][
+        superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+      ]
       .size() > 0;
   }
 
