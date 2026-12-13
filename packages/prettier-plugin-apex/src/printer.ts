@@ -2693,37 +2693,112 @@ function handleElseBlock(
   return parts;
 }
 
+// ===== Ternaries (port of Prettier's ternary-old.js) =====
+
+function isTernary(node: { "@class": string } | null | undefined): boolean {
+  return node?.["@class"] === APEX_TYPES.TERNARY_EXPRESSION;
+}
+
+/** Whether `key` holds the object of a member access or call on `parent`. */
+function isChainObjectKey(
+  parent: { "@class": string } | null,
+  key: PropertyKey | null,
+): boolean {
+  if (!isChainNode(parent)) {
+    return false;
+  }
+  return parent?.["@class"] === APEX_TYPES.ARRAY_EXPRESSION
+    ? key === "expr"
+    : key === "dottedExpr";
+}
+
+/**
+ * Port of `shouldExtraIndentForConditionalExpression`: a ternary heading a
+ * chain that is the value of an assignment, return, etc. goes on its own
+ * lines inside the parentheses:
+ * ```
+ * x = (
+ *   valid
+ *     ? a
+ *     : b
+ * ).prop;
+ * ```
+ */
+function shouldExtraIndentTernary(path: AstPath): boolean {
+  let enclosing = getEnclosing(path);
+  let isChainHead = false;
+  while (isChainObjectKey(enclosing.parent, enclosing.key)) {
+    isChainHead = true;
+    enclosing = getEnclosing(path, true, enclosing.depth);
+  }
+  if (!isChainHead) {
+    return false;
+  }
+  const { parent, key } = enclosing;
+  switch (parent?.["@class"]) {
+    case APEX_TYPES.ASSIGNMENT_EXPRESSION:
+      return key === "right";
+    case APEX_TYPES.VARIABLE_DECLARATION:
+      return key === "assignment";
+    case APEX_TYPES.RETURN_STATEMENT:
+    case APEX_TYPES.THROW_STATEMENT:
+    case APEX_TYPES.PREFIX_EXPRESSION:
+      return key === "expr";
+    default:
+      return false;
+  }
+}
+
 function handleTernaryExpression(
   path: AstPath<Enriched<jorje.TernaryExpr>>,
   print: PrintFn,
+  options: ApexParserOptions,
 ): Doc {
-  const parts: Doc[] = [];
-  parts.push(path.call(print, "condition"));
+  const { parent, key } = getEnclosing(path);
+  const isParentTest = isTernary(parent) && key === "condition";
+  const isNestedBranch = isTernary(parent) && !isParentTest;
 
-  parts.push(line);
-  parts.push("?");
-  parts.push(" ");
-  // Here we align the true and false expressions by 2 characters,
-  // because the ? and : characters already take up some space,
-  // and without adding the alignment, it is difficult to tell
-  // the correct nesting level, for example:
-  // a == 1
-  //   ? someVariable
-  //     .callMethod()
-  //   : anotherVariable
-  //     .anotherMethod()
-  // Instead, formatting this way makes it easier to read:
-  // a == 1
-  //   ? someVariable
-  //       .callMethod()
-  //   : anotherVariable
-  //       .anotherMethod()
-  parts.push(group(align(2, path.call(print, "trueExpr"))));
-  parts.push(line);
-  parts.push(":");
-  parts.push(" ");
-  parts.push(group(align(2, path.call(print, "falseExpr"))));
-  return groupIndentConcat(parts);
+  // Align branches with the first character after `? ` and `: `, so that
+  // what they contain lines up with them.
+  const printBranch = (branchKey: "trueExpr" | "falseExpr"): Doc =>
+    options.useTabs
+      ? indent(path.call(print, branchKey))
+      : align(2, path.call(print, branchKey));
+  const part: Doc[] = [
+    line,
+    "? ",
+    printBranch("trueExpr"),
+    line,
+    ": ",
+    printBranch("falseExpr"),
+  ];
+  // A ternary in the true branch of another one is indented a little less,
+  // so its branches don't line up with the outer ones.
+  const parts: Doc =
+    !isNestedBranch || key === "falseExpr"
+      ? part
+      : options.useTabs
+        ? dedent(indent(part))
+        : align(Math.max(0, options.tabWidth - 2), part);
+
+  const conditionDoc: Doc = path.call(print, "condition");
+  const shouldExtraIndent = shouldExtraIndentTernary(path);
+  // `(a ? b : c).foo()`: break before the closing paren so `.foo()` follows
+  // it directly.
+  const breakClosingParen =
+    key === "dottedExpr" && isChainNode(parent) && !shouldExtraIndent;
+  const contents: Doc = [
+    isTernary(parent) && key === "falseExpr"
+      ? align(2, conditionDoc)
+      : conditionDoc,
+    isNestedBranch ? parts : indent(parts),
+    breakClosingParen ? softline : "",
+  ];
+  // The outermost ternary of a chain of them owns the group.
+  const result = isNestedBranch ? contents : group(contents);
+  return isParentTest || shouldExtraIndent
+    ? group([indent([softline, result]), softline])
+    : result;
 }
 
 function handleInstanceOfExpression(

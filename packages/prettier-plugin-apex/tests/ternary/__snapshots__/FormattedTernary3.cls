@@ -10,15 +10,15 @@ class Ternary {
 		);
 		veryLongVariableNameThatWillSurelyBreak == 'Yes'
 			? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.someMethod()
-					? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.anotherMethod()
-					: yetAnotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
-							? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.yetAnotherMethod()
-							: VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.finalAnotherMethod()
+				? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.anotherMethod()
+				: yetAnotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
+					? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.yetAnotherMethod()
+					: VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.finalAnotherMethod()
 			: anotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
-					? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.anotherMethod()
-					: yetAnotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
-							? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.yetAnotherMethod()
-							: VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.finalAnotherMethod();
+				? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.anotherMethod()
+				: yetAnotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
+					? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.yetAnotherMethod()
+					: VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.finalAnotherMethod();
 
 		veryLongVariableNameThatWillSurelyBreak == 'Yes'
 			? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.someMethod(
@@ -26,13 +26,13 @@ class Ternary {
 					variableTwo,
 					variableThree,
 					variableFour
-			  )
+				)
 			: VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.anotherMethod(
 					variableOne,
 					variableTwo,
 					variableThree,
 					variableFour
-			  );
+				);
 
 		List<String> a =
 			(veryLongVariableNameThatWillSurelyBreak == 'Yes'
@@ -42,7 +42,7 @@ class Ternary {
 						'Third One',
 						'Fourth One',
 						'Fifth One'
-				  }
+					}
 				: new List<String>{
 						'First One',
 						'Second One',
@@ -50,7 +50,7 @@ class Ternary {
 						'Fourth One',
 						'Fifth One',
 						'Sixth One'
-				  });
+					});
 	}
 
 	void ternaryWithSoql() {
@@ -62,7 +62,7 @@ class Ternary {
 						Name = 'a name'
 						OR Name = 'another name'
 						OR Name = 'one more name'
-			  ]
+				]
 			: [
 					SELECT Id
 					FROM Account
@@ -70,12 +70,12 @@ class Ternary {
 						Name = 'a name'
 						OR Name = 'another name'
 						OR Name = 'one more name'
-			  ];
+				];
 		Boolean hasFoo = [
-				SELECT Id
-				FROM Saaaaa__c
-				WHERE Acc__c = :accntId
-			].size() === 1
+			SELECT Id
+			FROM Saaaaa__c
+			WHERE Acc__c = :accntId
+		].size() === 1
 			? true
 			: false;
 	}

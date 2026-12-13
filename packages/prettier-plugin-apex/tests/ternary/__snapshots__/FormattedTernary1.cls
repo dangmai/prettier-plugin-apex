@@ -10,15 +10,15 @@ class Ternary {
     );
     veryLongVariableNameThatWillSurelyBreak == 'Yes'
       ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.someMethod()
-          ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.anotherMethod()
-          : yetAnotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
-              ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.yetAnotherMethod()
-              : VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.finalAnotherMethod()
+        ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.anotherMethod()
+        : yetAnotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
+          ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.yetAnotherMethod()
+          : VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.finalAnotherMethod()
       : anotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
-          ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.anotherMethod()
-          : yetAnotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
-              ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.yetAnotherMethod()
-              : VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.finalAnotherMethod();
+        ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.anotherMethod()
+        : yetAnotherVeryLongVariableNameThatWillSurelyBreak == 'Yes'
+          ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.yetAnotherMethod()
+          : VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.finalAnotherMethod();
 
     veryLongVariableNameThatWillSurelyBreak == 'Yes'
       ? VeryLongClassNameThatWillForSureBeTooLongForThisMethodToNotBreak.someMethod(
@@ -72,10 +72,10 @@ class Ternary {
             OR Name = 'one more name'
         ];
     Boolean hasFoo = [
-        SELECT Id
-        FROM Saaaaa__c
-        WHERE Acc__c = :accntId
-      ].size() === 1
+      SELECT Id
+      FROM Saaaaa__c
+      WHERE Acc__c = :accntId
+    ].size() === 1
       ? true
       : false;
   }

@@ -111,10 +111,10 @@ public class SoqlHugging {
     String label = [SELECT Id FROM Contact].isEmpty() ? 'none' : 'some';
     // apex-specific (ternary condition headed by SOQL, query breaks)
     String label = [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ].isEmpty()
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ].isEmpty()
       ? 'none'
       : 'some';
   }

@@ -108,7 +108,7 @@ public class BinaryExpressions {
   Object returnTernaries() {
     // prettier: tests/format/js/binary-expression/return.js (B10 return ternary, binary test)
     return this.hasPlugin('dynamicImports') &&
-        this.lookahead().type == tt.parenLeft.right
+      this.lookahead().type == tt.parenLeft.right
       ? true
       : false;
   }
@@ -116,7 +116,7 @@ public class BinaryExpressions {
   Object returnTernaries2() {
     // prettier: tests/format/js/binary-expression/return.js (B10 return ternary, comparison test)
     return this.calculate().compute().first.numberOfThings >
-        this.calculate().compute().last.numberOfThings
+      this.calculate().compute().last.numberOfThings
       ? true
       : false;
   }

@@ -52,11 +52,13 @@ public class MemberChain {
     // prettier: tests/format/js/method-chain/conditional.js (C8 ternary head, one call)
     (valid
       ? helper.responseBody(this.currentUser)
-      : helper.responseBody(this.defaultUser)).mapAll();
+      : helper.responseBody(this.defaultUser)
+    ).mapAll();
     // prettier: tests/format/js/method-chain/conditional.js (C8 ternary head, two calls)
     (valid
       ? helper.responseBody(this.currentUser)
-      : helper.responseBody(this.defaultUser))
+      : helper.responseBody(this.defaultUser)
+    )
       .mapAll()
       .filter();
 
