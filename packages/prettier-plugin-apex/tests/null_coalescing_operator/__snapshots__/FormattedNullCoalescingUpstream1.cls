@@ -1,36 +1,36 @@
 public class NullCoalescingUpstream {
   void parens() {
-    // prettier: tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 ?? in ternary consequent)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 ?? in ternary consequent)
     x = foo ? bar ?? foo : baz;
-    // prettier: tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 right-nested ??)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 right-nested ??)
     x = foo ?? (bar ?? baz);
-    // prettier: tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 left-nested ??)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 left-nested ??)
     x = (foo ?? bar) ?? baz;
-    // prettier: tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 ?? inside ||)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 ?? inside ||)
     x = (foo ?? baz) || baz;
-    // prettier: tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 ?? as ternary test)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 ?? as ternary test)
     x = (foo ?? bar) ? a : b;
-    // prettier: tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 ?? in ternary alternate)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/nullish-coalescing/nullish-coalesing-operator.js (B21 ?? in ternary alternate)
     x = a ? b : (foo ?? bar);
   }
 
   void layouts() {
-    // prettier: tests/format/js/binary-expression/test.js (B3 single ??, left operand breaks)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/binary-expression/test.js (B3 single ??, left operand breaks)
     List<String> x8 =
       call(
         firstItemWithAVeryLongNameThatKeepsGoing,
         firstItemWithAVeryLongNameThatKeepsGoing
       ) ?? new List<String>();
 
-    // prettier: tests/format/js/binary-expression/inline-object-array.js (B6 non-empty initializer right operand)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/binary-expression/inline-object-array.js (B6 non-empty initializer right operand)
     this.steps = steps ?? new List<String>{ 'mock-module', '/nux/mock-module' };
-    // prettier: tests/format/js/binary-expression/inline-object-array.js (B6 non-empty initializer right operand, breaks)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/binary-expression/inline-object-array.js (B6 non-empty initializer right operand, breaks)
     this.steps = steps ?? new List<String>{
       'mock-module',
       '/nux/mock-module',
       'another-mock-module'
     };
-    // prettier: tests/format/js/binary-expression/inline-object-array.js (B6 with ||)
+    // prettier: https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/tests/format/js/binary-expression/inline-object-array.js (B6 with ||)
     this.enabled =
       isEnabled ||
       new Set<String>{ 'mock-module', '/nux/mock-module', 'another' }.contains(

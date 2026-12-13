@@ -153,6 +153,7 @@ function handleReturnStatement(
   // Like Prettier, a binary-ish return value that breaks gets parentheses
   // for layout. Redundant source parentheses are dropped so they don't
   // double up; the AST comparison ignores them (see massageAstNode).
+  // https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/return-statement.js#L16
   let keys = ["expr", "value"];
   let current: { "@class": string } = expr;
   while (
@@ -195,6 +196,7 @@ function handleTriggerUsage(path: AstPath): Doc {
 }
 
 // ===== Binary-ish expressions (port of Prettier's binaryish.js) =====
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/binaryish.js#L73
 
 /** Operand lists of binary-ish nodes flattened into their parent. */
 const binaryishParts = new WeakMap<object, Doc[]>();
@@ -470,6 +472,7 @@ function hugLeadingQuery(prefix: Doc, valueDoc: Doc): Doc | undefined {
 }
 
 // ===== Assignments (port of Prettier's assignment.js) =====
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/assignment.js
 
 type AssignmentLayout =
   | "only-left"
@@ -479,6 +482,7 @@ type AssignmentLayout =
   | "never-break-after-operator"
   | "fluid";
 
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/assignment.js#L361
 function isPoorlyBreakableMemberOrCallChain(
   node: { "@class": string },
   options: ApexParserOptions,
@@ -531,6 +535,7 @@ function isPoorlyBreakableMemberOrCallChain(
   }
 }
 
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/assignment.js#L201
 function shouldBreakAfterOperator(
   rightNode: { "@class": string },
   options: ApexParserOptions,
@@ -580,6 +585,7 @@ function getDocText(doc: Doc): string | undefined {
   return undefined;
 }
 
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/assignment.js#L404
 function isShortKey(keyDoc: Doc, options: ApexParserOptions): boolean {
   const text = getDocText(keyDoc);
   // With a short key, breaking after `=` moves the value left by fewer than
@@ -587,6 +593,7 @@ function isShortKey(keyDoc: Doc, options: ApexParserOptions): boolean {
   return text !== undefined && text.length < options.tabWidth + 3;
 }
 
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/assignment.js#L110
 function chooseAssignmentLayout(
   path: AstPath,
   leftDoc: Doc,
@@ -641,6 +648,8 @@ function chooseAssignmentLayout(
 
 /**
  * Port of Prettier's `printAssignment`, shared by assignment expressions,
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/assignment.js#L40
+ *
  * variable declarations, name-value pairs and map literal entries.
  * @param operator the operator with its leading space, e.g. ` =`.
  */
@@ -685,6 +694,7 @@ function printAssignment(
 }
 
 // ===== Call arguments (port of Prettier's call-arguments.js) =====
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/call-arguments.js#L56
 
 function printCallArguments(
   path: AstPath,
@@ -733,6 +743,8 @@ function printCallArguments(
 }
 
 // ===== Member chains (port of Prettier's member-chain.js and member.js) =====
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/member-chain.js#L54
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/member.js#L38
 
 type ChainNode =
   | Enriched<jorje.VariableExpr>
@@ -913,7 +925,10 @@ interface ChainAnalysis {
   isMemberChain: boolean;
 }
 
-/** The grouping half of Prettier's `printMemberChain`. */
+/**
+ * The grouping half of Prettier's `printMemberChain`.
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/member-chain.js#L54
+ */
 function analyzeChain(
   elements: ChainElement[],
   isExpressionStatement: boolean,
@@ -1033,7 +1048,10 @@ function printElements(elements: ChainElement[]): Doc[] {
   return elements.map((element) => element.doc);
 }
 
-/** The printing half of Prettier's `printMemberChain`. */
+/**
+ * The printing half of Prettier's `printMemberChain`.
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/member-chain.js#L54
+ */
 function printMemberChain(
   elements: ChainElement[],
   isExpressionStatement: boolean,
@@ -1080,6 +1098,7 @@ function printMemberChain(
 /**
  * Print a whole chain from its outermost node: a member chain up to the last
  * call, then any trailing member lookups (port of `printMemberExpression`).
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/member.js#L38
  */
 function printChain(path: AstPath<ChainNode>, options: ApexParserOptions): Doc {
   const elements = linearizeChain(path.node, true);
@@ -2731,6 +2750,7 @@ function handleElseBlock(
 }
 
 // ===== Ternaries (port of Prettier's ternary-old.js) =====
+// https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/ternary-old.js#L188
 
 function isTernary(node: { "@class": string } | null | undefined): boolean {
   return node?.["@class"] === APEX_TYPES.TERNARY_EXPRESSION;
@@ -2760,6 +2780,7 @@ function isChainObjectKey(
  *     : b
  * ).prop;
  * ```
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/ternary-old.js#L138
  */
 function shouldExtraIndentTernary(path: AstPath): boolean {
   let enclosing = getEnclosing(path);

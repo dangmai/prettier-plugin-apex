@@ -2,6 +2,8 @@
 // (src/language-js/print/{assignment,binaryish,member-chain,call-arguments}.js
 // and their utilities). They only inspect the AST; the doc building lives in
 // printer.ts. See adr/0002-align-expression-layout-with-prettier-core.md.
+// Links to Prettier's source are pinned to commit f283d7f33a8b, so they can be
+// compared with Prettier's current main to pick up upstream changes.
 import type { AstPath } from "prettier";
 
 import type * as jorje from "../vendor/apex-ast-serializer/typings/jorje.d.js";
@@ -85,7 +87,10 @@ const EQUALITY_OPERATORS = new Set(["==", "!=", "===", "!==", "<>"]);
 const MULTIPLICATIVE_OPERATORS = new Set(["*", "/", "%"]);
 const BITSHIFT_OPERATORS = new Set([">>", ">>>", "<<"]);
 
-/** Port of Prettier's `shouldFlatten`. */
+/**
+ * Port of Prettier's `shouldFlatten`.
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/utilities/should-flatten.js#L20
+ */
 export function shouldFlatten(parentOp: string, nodeOp: string): boolean {
   if (getPrecedence(nodeOp) !== getPrecedence(parentOp)) {
     return false;
@@ -119,7 +124,8 @@ const BITWISE_OPERATORS = new Set(["|", "^", "&", ">>", ">>>", "<<"]);
 
 /**
  * Port of Prettier's needs-parentheses rules for a binary-ish child of a
- * binary-ish parent that has no parentheses in the source. Prettier adds
+ * binary-ish parent that has no parentheses in the source.
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/parentheses/needs-parentheses.js#L257 Prettier adds
  * these to make precedence obvious, e.g. `(a && b) || c`. They only ever wrap
  * a subtree as jorje parsed it, so they never change evaluation order.
  */
@@ -342,7 +348,10 @@ export function isCollectionLiteral(node: { "@class": string }): boolean {
   }
 }
 
-/** Port of `shouldInlineLogicalExpression`. */
+/**
+ * Port of `shouldInlineLogicalExpression`.
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/binaryish.js#L401
+ */
 export function shouldInlineLogicalExpression(node: {
   "@class": string;
 }): boolean {
@@ -352,7 +361,10 @@ export function shouldInlineLogicalExpression(node: {
   return isCollectionLiteral(node.right);
 }
 
-/** Port of `isInlineLogicalExpression` from binaryish.js. */
+/**
+ * Port of `isInlineLogicalExpression`.
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/binaryish.js#L41
+ */
 export function isInlineLogicalExpression(node: { "@class": string }): boolean {
   if (!isBinaryish(node) || !shouldInlineLogicalExpression(node)) {
     return false;
@@ -387,7 +399,10 @@ function isThisOrSuper(node: { "@class": string }): boolean {
   );
 }
 
-/** Port of `isLoneShortArgument`. */
+/**
+ * Port of `isLoneShortArgument`.
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/utilities/is-lone-short-argument.js#L19
+ */
 export function isLoneShortArgument(
   node: { "@class": string },
   printWidth: number,
@@ -436,7 +451,10 @@ const SIMPLE_UNARY_OPERATORS = new Set([
   "BITWISE_COMPLEMENT",
 ]);
 
-/** Port of `isSimpleCallArgument`. */
+/**
+ * Port of `isSimpleCallArgument`.
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/utilities/is-simple-call-argument.js#L35
+ */
 export function isSimpleCallArgument(
   node: { "@class": string },
   depth = 2,
@@ -499,9 +517,12 @@ export function isSimpleCallArgument(
   }
 }
 
-/** Whether an argument can be hugged as the last argument of a call. Port of
+/**
+ * Whether an argument can be hugged as the last argument of a call. Port of
  * `couldExpandArg`, with SOQL/SOSL and collection initializers standing in
- * for JS array/object literals. */
+ * for JS array/object literals.
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/call-arguments.js#L213
+ */
 export function couldExpandArg(node: { "@class": string }): boolean {
   return isSoqlOrSosl(node) || isCollectionLiteral(node);
 }

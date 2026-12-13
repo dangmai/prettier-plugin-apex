@@ -21,8 +21,9 @@ is close enough to JS that most of those decisions translate directly.
 
 ## Decision
 
-Follow Prettier core's default behavior (`src/language-js/print/` at the time
-of writing) for:
+Follow Prettier core's default behavior, as of commit
+[`f283d7f`](https://github.com/prettier/prettier/tree/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print)
+(`src/language-js/print/`), for:
 
 - **Assignments** (`=`, compound operators, variable declarations, and
   name-value pairs in `new SObject(Name = ...)`): Prettier's `chooseLayout`
