@@ -128,4 +128,19 @@ public class MemberChain {
     ACCT_IndividualAccounts_TDTM.defaultRecTypeId =
       UTIL_Describe_API.getAdminAccRecTypeID();
   }
+
+  void commentsInChains() {
+    // apex-specific (comment after a query that heads a chain)
+    Integer t = [SELECT Id FROM Account] /* q */
+      .size() + 1;
+    Integer t = [
+      SELECT Id, Name, Phone, Industry
+      FROM Account
+      WHERE Name LIKE 'Acme%'
+    ] /* q */
+      .size() + 1;
+    // apex-specific (line comment after a literal index)
+    x = a[0] // t
+      .b();
+  }
 }

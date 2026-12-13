@@ -377,6 +377,28 @@ function handleAssignmentExpression(
 const QUERY_LABEL = "apex-query";
 
 /**
+ * Copy `doc` with its first group broken. Prettier keeps a query's label
+ * when it adds comments, so the group can be inside an array with them.
+ */
+function breakFirstGroup(doc: Doc): Doc | undefined {
+  if (Array.isArray(doc)) {
+    for (let i = 0; i < doc.length; i += 1) {
+      const broken = breakFirstGroup(doc[i] as Doc);
+      if (broken !== undefined) {
+        const copy = [...doc];
+        copy[i] = broken;
+        return copy;
+      }
+    }
+    return undefined;
+  }
+  if (typeof doc === "object" && doc.type === "group") {
+    return { ...doc, break: true };
+  }
+  return undefined;
+}
+
+/**
  * Copy `doc` with its leading SOQL/SOSL query group broken, or return
  * undefined if it doesn't start with one.
  */
@@ -402,8 +424,9 @@ function breakLeadingQuery(doc: Doc): Doc | undefined {
   }
   switch (doc.type) {
     case "label": {
-      if (doc.label === QUERY_LABEL && typeof doc.contents === "object") {
-        return { ...doc, contents: { ...doc.contents, break: true } as Doc };
+      if (doc.label === QUERY_LABEL) {
+        const broken = breakFirstGroup(doc.contents);
+        return broken === undefined ? undefined : { ...doc, contents: broken };
       }
       const broken = breakLeadingQuery(doc.contents);
       return broken === undefined ? undefined : { ...doc, contents: broken };

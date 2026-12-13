@@ -337,6 +337,51 @@ function handleLongChainComment(comment: AnnotatedComment): boolean {
   return false;
 }
 
+/**
+ * jorje's range for `a[0]` doesn't always end at `]`, so a comment after the
+ * `]` can attach to the index and print inside the brackets. Attach it to the
+ * array expression instead.
+ */
+function handleArrayIndexTrailingComment(
+  comment: AnnotatedComment,
+  sourceCode: string,
+): boolean {
+  const { enclosingNode, precedingNode } = comment;
+  if (
+    !enclosingNode ||
+    !precedingNode ||
+    !("loc" in precedingNode) ||
+    comment.location?.startIndex === undefined
+  ) {
+    return false;
+  }
+  // The array expression is the enclosing node, or the object of the
+  // enclosing member access or call (`a[0] // c\n.b()`).
+  let arrayExpr: unknown = enclosingNode;
+  if (
+    enclosingNode["@class"] !== APEX_TYPES.ARRAY_EXPRESSION &&
+    "dottedExpr" in enclosingNode
+  ) {
+    arrayExpr = enclosingNode.dottedExpr.value;
+  }
+  const array = arrayExpr as jorje.ArrayExpr | undefined;
+  if (
+    array?.["@class"] !== APEX_TYPES.ARRAY_EXPRESSION ||
+    array.index !== precedingNode
+  ) {
+    return false;
+  }
+  const between = sourceCode.slice(
+    precedingNode.loc.endIndex,
+    comment.location.startIndex,
+  );
+  if (!between.includes("]")) {
+    return false;
+  }
+  addTrailingComment(array, comment);
+  return true;
+}
+
 // #1946 - when a comment is between the `continue`/`break`/`return` statement and
 // the `;` at the end of the line, it is technically a dangling comment to that
 // node. However, it makes more sense to simply classify it as a trailing
@@ -412,6 +457,7 @@ export function handleOwnLineComment(
   sourceCode: string,
 ): boolean {
   return (
+    handleArrayIndexTrailingComment(comment, sourceCode) ||
     handleDanglingComment(comment) ||
     handleBlockStatementLeadingComment(comment) ||
     handleWhereExpression(comment, sourceCode) ||
@@ -435,6 +481,7 @@ export function handleEndOfLineComment(
   sourceCode: string,
 ): boolean {
   return (
+    handleArrayIndexTrailingComment(comment, sourceCode) ||
     handleDanglingComment(comment) ||
     handleBinaryishExpressionRightChildTrailingComment(comment) ||
     handleBlockStatementLeadingComment(comment) ||
@@ -460,6 +507,7 @@ export function handleRemainingComment(
   sourceCode: string,
 ): boolean {
   return (
+    handleArrayIndexTrailingComment(comment, sourceCode) ||
     handleWhereExpression(comment, sourceCode) ||
     handleModifierPrettierIgnoreComment(comment) ||
     handleLongChainComment(comment) ||
