@@ -101,13 +101,12 @@ class SwitchClass {
       }
     }
 
-    switch on
-      [
-        SELECT Id, Name
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break The Line'
-        LIMIT 1
-      ].Name {
+    switch on [
+      SELECT Id, Name
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break The Line'
+      LIMIT 1
+    ].Name {
       when 'Test Name' {
         System.debug('Test Name');
       }
@@ -116,13 +115,12 @@ class SwitchClass {
       }
     }
 
-    switch on
-      [
-        SELECT Id, Name
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break The Line'
-        LIMIT 1
-      ].size() {
+    switch on [
+      SELECT Id, Name
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break The Line'
+      LIMIT 1
+    ].size() {
       when 0 {
         System.debug('Test Name');
       }

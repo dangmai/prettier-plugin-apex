@@ -1895,9 +1895,23 @@ function handleSwitchStatement(
 ): Doc {
   const whenBlocks: Doc[] = path.map(print, "whenBlocks");
 
+  const exprDoc: Doc = path.call(print, "expr");
+  // SOQL/SOSL-headed values hug `[` (see the ADR).
+  const hugged = isSoqlHeaded(stripNested(path.node.expr))
+    ? hugLeadingQuery("switch on ", exprDoc)
+    : undefined;
+  if (hugged !== undefined) {
+    return [
+      hugged,
+      " {",
+      indent([hardline, join(hardline, whenBlocks)]),
+      hardline,
+      "}",
+    ];
+  }
   const parts: Doc[] = [];
   parts.push("switch on");
-  parts.push(groupConcat([line, path.call(print, "expr")]));
+  parts.push(groupConcat([line, exprDoc]));
   parts.push(" ");
   parts.push("{");
   parts.push(hardline);

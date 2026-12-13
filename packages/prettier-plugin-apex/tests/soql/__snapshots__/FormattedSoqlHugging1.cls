@@ -130,13 +130,12 @@ public class SoqlHugging {
       }
     }
     // apex-specific (switch on SOQL, query breaks)
-    switch on
-      [
-        SELECT Id, Name
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break The Line'
-        LIMIT 1
-      ].size() {
+    switch on [
+      SELECT Id, Name
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break The Line'
+      LIMIT 1
+    ].size() {
       when 0 {
         System.debug('none');
       }
