@@ -95,18 +95,17 @@ class NewObject {
         'Some Other Description That Is Also Very Long'
     );
     Account account = new Account(
-      Body__c = JSON.serialize(
-        new Map<String, Object>{ 'Content' => 'Hello', 'World' => 'There' }
-      )
+      Body__c = JSON.serialize(new Map<String, Object>{
+        'Content' => 'Hello',
+        'World' => 'There'
+      })
     );
     Account account = new Account(
-      Body__c = JSON.serialize(
-        new Map<String, Object>{
-          'Content' => 'Hello',
-          'World' => 'There',
-          'Hi' => 'Yes'
-        }
-      )
+      Body__c = JSON.serialize(new Map<String, Object>{
+        'Content' => 'Hello',
+        'World' => 'There',
+        'Hi' => 'Yes'
+      })
     );
   }
 

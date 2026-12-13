@@ -225,9 +225,7 @@ export function stripNested<T extends { "@class": string }>(
 
 export function hasComments(node: unknown): boolean {
   return (
-    isNode(node) &&
-    Array.isArray(node.comments) &&
-    node.comments.some((comment) => !comment.printed)
+    isNode(node) && Array.isArray(node.comments) && node.comments.length > 0
   );
 }
 

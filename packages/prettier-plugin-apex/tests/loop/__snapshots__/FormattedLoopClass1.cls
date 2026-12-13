@@ -79,28 +79,25 @@ class LoopClass {
         SELECT Id, Name, Description, Birthdate
         FROM Contact
         WHERE Id != NULL AND Name != 'Hello'
+      ].SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong
+    ) {
+      System.debug(a);
+    }
+    for (
+      String[] a : [
+        SELECT Id, Name, Description, Birthdate
+        FROM Contact
+        WHERE Id != NULL AND Name != 'Hello'
+      ].SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.Method().Method()
+    ) {
+      System.debug(a);
+    }
+    for (
+      String[] a : [
+        SELECT Id, Name, Description, Birthdate
+        FROM Contact
+        WHERE Id != NULL AND Name != 'Hello'
       ]
-      .SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong
-    ) {
-      System.debug(a);
-    }
-    for (
-      String[] a : [
-          SELECT Id, Name, Description, Birthdate
-          FROM Contact
-          WHERE Id != NULL AND Name != 'Hello'
-        ]
-        .SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.Method()
-        .Method()
-    ) {
-      System.debug(a);
-    }
-    for (
-      String[] a : [
-          SELECT Id, Name, Description, Birthdate
-          FROM Contact
-          WHERE Id != NULL AND Name != 'Hello'
-        ]
         .SomethingSuperLong()
         .SomethingSuperLong()
     ) {
@@ -134,28 +131,25 @@ class LoopClass {
     }
     for (
       SObject[] a : [
-          FIND 'Just Barely Out Of Space For This Line'
-          IN ALL FIELDS
-        ]
-        .SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong
+        FIND 'Just Barely Out Of Space For This Line'
+        IN ALL FIELDS
+      ].SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong
     ) {
       System.debug(a);
     }
     for (
       SObject[] a : [
-          FIND 'Just Barely Out Of Space For This Line'
-          IN ALL FIELDS
-        ]
-        .SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.Method()
-        .Method()
+        FIND 'Just Barely Out Of Space For This Line'
+        IN ALL FIELDS
+      ].SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.SomethingSuperLong.Method().Method()
     ) {
       System.debug(a);
     }
     for (
       SObject[] a : [
-          FIND 'Just Barely Out Of Space For This Line'
-          IN ALL FIELDS
-        ]
+        FIND 'Just Barely Out Of Space For This Line'
+        IN ALL FIELDS
+      ]
         .SomethingSuperLong()
         .SomethingSuperLong()
     ) {

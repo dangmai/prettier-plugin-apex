@@ -125,24 +125,20 @@ class Comments {
       .append('The quick brown fox')
       .append(' jumps over the lazy dog')
       // Method chain inline comment 4
-      .b
-      .toString();
+      .b.toString();
 
     a = new StringBuilder()
       .append('The quick brown fox')
       .append(' jumps over the lazy dog')
       .b
       // Method chain inline comment 5
-      .c
-      .toString();
+      .c.toString();
 
     a = new StringBuilder()
       .append('The quick brown fox')
       .append(' jumps over the lazy dog')
       // Method chain inline comment 6
-      .b
-      .c
-      .toString();
+      .b.c.toString();
 
     a = new StringBuilder()
       .append('The quick brown fox')
@@ -167,24 +163,20 @@ class Comments {
       .append('The quick brown fox')
       .append(' jumps over the lazy dog')
       /* Method chain block comment 4 */
-      .b
-      .toString();
+      .b.toString();
 
     a = new StringBuilder()
       .append('The quick brown fox')
       .append(' jumps over the lazy dog')
       .b
       /* Method chain block comment 5 */
-      .c
-      .toString();
+      .c.toString();
 
     a = new StringBuilder()
       .append('The quick brown fox')
       .append(' jumps over the lazy dog')
       /* Method chain block comment 6 */
-      .b
-      .c
-      .toString();
+      .b.c.toString();
 
     System.assertEquals(/* Negative block comment 1 */ 0, 0);
 

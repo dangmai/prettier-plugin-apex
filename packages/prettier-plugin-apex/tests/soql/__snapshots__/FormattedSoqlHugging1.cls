@@ -31,8 +31,7 @@ public class SoqlHugging {
         SELECT Id
         FROM Something__c
         WHERE Account__c = :accountId AND Name LIKE '%_FOO'
-      ]
-      .size() > 0;
+      ].size() > 0;
     // apex-specific (query fits, > 0)
     Boolean hasFoo = [SELECT Id FROM Something__c].size() > 0;
     // apex-specific (query fits, whole RHS fits on next line)
@@ -44,8 +43,7 @@ public class SoqlHugging {
         SELECT Id
         FROM Something__c
         WHERE Account__c = :accountId AND Name LIKE '%_FOO'
-      ]
-      .isEmpty() && otherCondition;
+      ].isEmpty() && otherCondition;
     // apex-specific (query fits, && other operand breaks)
     Boolean isValid =
       [SELECT Id FROM Something__c].isEmpty() &&
@@ -64,28 +62,24 @@ public class SoqlHugging {
   void chains() {
     // apex-specific (.size(), query breaks)
     Integer total = [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ]
-      .size();
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ].size();
     // apex-specific ([0].Id, query breaks)
     Id contactId = [
       SELECT Id
       FROM Contact
       WHERE Name = 'Super Long Name That Will Break On Its Own'
-    ][0]
-    .Id;
+    ][0].Id;
     // apex-specific ([0].Id, query fits)
     Id contactId = [SELECT Id FROM Contact LIMIT 1][0].Id;
     // apex-specific (.get(0).Name, query breaks)
     String contactName = [
-        SELECT Id, Name
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break'
-      ]
-      .get(0)
-      .Name;
+      SELECT Id, Name
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break'
+    ].get(0).Name;
     // apex-specific (3+ calls after the query, query fits)
     String result = [SELECT Id FROM Contact]
       .toString()
@@ -94,10 +88,10 @@ public class SoqlHugging {
       .substring(0, 10);
     // apex-specific (3+ calls after the query, query breaks)
     String result = [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ]
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ]
       .toString()
       .trim()
       .toLowerCase();
@@ -114,11 +108,10 @@ public class SoqlHugging {
     String label = [SELECT Id FROM Contact].isEmpty() ? 'none' : 'some';
     // apex-specific (ternary condition headed by SOQL, query breaks)
     String label = [
-          SELECT Id
-          FROM Contact
-          WHERE Name = 'Super Long Name That Will Break On Its Own'
-        ]
-        .isEmpty()
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ].isEmpty()
       ? 'none'
       : 'some';
   }
@@ -136,12 +129,11 @@ public class SoqlHugging {
     // apex-specific (switch on SOQL, query breaks)
     switch on
       [
-          SELECT Id, Name
-          FROM Contact
-          WHERE Name = 'Super Long Name That Will Break The Line'
-          LIMIT 1
-        ]
-        .size() {
+        SELECT Id, Name
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break The Line'
+        LIMIT 1
+      ].size() {
       when 0 {
         System.debug('none');
       }
@@ -155,34 +147,26 @@ public class SoqlHugging {
     // issue #1951
     User[] users = Query.of([SELECT LastName FROM User LIMIT 1]).getList();
     // issue #1951 (query breaks)
-    User[] users = Query.of(
-        [
-          SELECT LastName, FirstName, Email
-          FROM User
-          WHERE IsActive = TRUE
-          LIMIT 1
-        ]
-      )
-      .getList();
+    User[] users = Query.of([
+      SELECT LastName, FirstName, Email
+      FROM User
+      WHERE IsActive = TRUE
+      LIMIT 1
+    ]).getList();
     // issue #1951
     updateAccounts([SELECT Id FROM Account]);
     // issue #1951 (query breaks)
-    updateAccounts(
-      [
-        SELECT Id, Name, Industry
-        FROM Account
-        WHERE Name = 'Super Long Name That Will Break'
-      ]
-    );
+    updateAccounts([
+      SELECT Id, Name, Industry
+      FROM Account
+      WHERE Name = 'Super Long Name That Will Break'
+    ]);
     // apex-specific (SOQL as last argument, query breaks)
-    updateAccounts(
-      accountsToUpdate,
-      [
-        SELECT Id, Name
-        FROM Account
-        WHERE Name = 'Super Long Name That Will Break'
-      ]
-    );
+    updateAccounts(accountsToUpdate, [
+      SELECT Id, Name
+      FROM Account
+      WHERE Name = 'Super Long Name That Will Break'
+    ]);
     // apex-specific (SOQL as first of two arguments, query breaks)
     updateAccounts(
       [
@@ -195,17 +179,15 @@ public class SoqlHugging {
     // apex-specific (SOQL as only argument with a chain after the call)
     System.debug(
       [
-          SELECT Id
-          FROM Contact
-          WHERE Name = 'Super Long Name That Will Break On Its Own'
-        ]
-        .size()
+        SELECT Id
+        FROM Contact
+        WHERE Name = 'Super Long Name That Will Break On Its Own'
+      ].size()
     );
     // apex-specific (SOQL as only argument of new)
     Set<Id> ids = new Map<Id, Account>(
-        [SELECT Id FROM Account WHERE Name = 'Super Long Name That Will Break']
-      )
-      .keySet();
+      [SELECT Id FROM Account WHERE Name = 'Super Long Name That Will Break']
+    ).keySet();
   }
 
   void loops() {
@@ -228,8 +210,7 @@ public class SoqlHugging {
         FROM Account
         WHERE Name = 'Super Long Name'
         LIMIT 1
-      ]
-      .Contacts
+      ].Contacts
     ) {
       System.debug(c);
     }
@@ -255,8 +236,7 @@ public class SoqlHugging {
       SELECT Id
       FROM Contact
       WHERE Name = 'Super Long Name That Will Break On Its Own'
-    ]
-    .size() > 0;
+    ].size() > 0;
   }
 
   void sosl() {
@@ -271,19 +251,16 @@ public class SoqlHugging {
     // apex-specific (SOSL with [0] and .size() > 0)
     Boolean found =
       [
-          FIND 'Super Long Search Term That Breaks'
-          IN ALL FIELDS
-          RETURNING Account(Id, Name)
-        ][0]
-        .size() > 0;
-    // apex-specific (SOSL as only argument)
-    processResults(
-      [
         FIND 'Super Long Search Term That Breaks'
         IN ALL FIELDS
-        RETURNING Account(Id, Name), Contact
-      ]
-    );
+        RETURNING Account(Id, Name)
+      ][0].size() > 0;
+    // apex-specific (SOSL as only argument)
+    processResults([
+      FIND 'Super Long Search Term That Breaks'
+      IN ALL FIELDS
+      RETURNING Account(Id, Name), Contact
+    ]);
     // apex-specific (SOSL in for-loop)
     for (List<SObject> rows : [
       FIND 'Super Long Search Term That Breaks'

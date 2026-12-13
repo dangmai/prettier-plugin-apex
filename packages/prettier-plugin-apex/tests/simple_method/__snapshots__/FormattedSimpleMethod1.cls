@@ -61,15 +61,13 @@ public class SimpleMethod implements FirstSampleInterface, SecondSampleInterface
 
   void longMethodCall() {
     VeryLongOuterClassNameExtension.InnerWrapperClassName innerClass = new VeryLongOuterClassNameExtension.InnerWrapperClassName();
-    controller.addFields(
-      new List<String>{ 'Very_Long_SObject_Chain__r.An_Inner_SObject__r.Name' }
-    );
-    controller.addFields(
-      new List<String>{
-        'Very_Long_SObject_Chain__r.An_Inner_SObject__r.Name',
-        'Another_Long_SObject_Chain__r.Name'
-      }
-    );
+    controller.addFields(new List<String>{
+      'Very_Long_SObject_Chain__r.An_Inner_SObject__r.Name'
+    });
+    controller.addFields(new List<String>{
+      'Very_Long_SObject_Chain__r.An_Inner_SObject__r.Name',
+      'Another_Long_SObject_Chain__r.Name'
+    });
     ((SObject) a)
       .get('Very_Long_Field_Name__c')
       .subString(0, 5)

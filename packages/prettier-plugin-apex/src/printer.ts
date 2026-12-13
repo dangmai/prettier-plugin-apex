@@ -36,6 +36,7 @@ import {
   type Enclosing,
   getBinaryishKind,
   getEnclosing,
+  getIdentifierName,
   getOperator,
   hasComments,
   hasTrailingLineComment,
@@ -43,22 +44,23 @@ import {
   isBinaryish,
   isChainNode,
   isInlineLogicalExpression,
+  isNumericLiteral,
+  isSimpleCallArgument,
   isSoqlHeaded,
+  isSoqlOrSosl,
   needsClarifyingParentheses,
+  shouldExpandLastArg,
   shouldFlatten,
   shouldInlineLogicalExpression,
   stripNested,
 } from "./layout.js";
-import {
-  type AnnotatedComment,
-  assertNever,
-  checkIfParentIsDottedExpression,
-  getParentType,
-} from "./util.js";
+import { type AnnotatedComment, assertNever, getParentType } from "./util.js";
 
 const docBuilders = prettier.doc.builders;
 const {
   align,
+  breakParent,
+  conditionalGroup,
   dedent,
   group,
   hardline,
@@ -69,6 +71,8 @@ const {
   line,
   softline,
 } = docBuilders;
+const docUtils = prettier.doc.utils;
+const { willBreak } = docUtils;
 
 type PrintFn = (path: AstPath) => Doc;
 
@@ -372,133 +376,511 @@ function handleAssignmentExpression(
   return groupConcat(docs);
 }
 
-function shouldDottedExpressionBreak(
-  path: AstPath<Enriched<jorje.VariableExpr | jorje.MethodCallExpr>>,
-): boolean {
-  const node = path.node;
-  // #62 - `super` cannot  be followed any white spaces
-  if (
-    node.dottedExpr.value?.["@class"] === APEX_TYPES.SUPER_VARIABLE_EXPRESSION
-  ) {
-    return false;
-  }
-  // #98 - Even though `this` can synctactically be followed by whitespaces,
-  // make the formatted output similar to `super` to provide consistency.
-  if (
-    node.dottedExpr.value?.["@class"] === APEX_TYPES.THIS_VARIABLE_EXPRESSION
-  ) {
-    return false;
-  }
-  if (node["@class"] !== APEX_TYPES.METHOD_CALL_EXPRESSION) {
-    return true;
-  }
-  if (checkIfParentIsDottedExpression(path)) {
-    return true;
-  }
-  if (
-    node.dottedExpr.value &&
-    node.dottedExpr.value["@class"] === APEX_TYPES.METHOD_CALL_EXPRESSION
-  ) {
-    return true;
-  }
-  return node.dottedExpr.value !== undefined;
-}
+// ===== Call arguments (port of Prettier's call-arguments.js) =====
 
-function handleDottedExpression(
-  path: AstPath<Enriched<jorje.VariableExpr | jorje.MethodCallExpr>>,
+function printCallArguments(
+  path: AstPath,
   print: PrintFn,
+  argsKey = "inputParameters",
 ): Doc {
-  const node = path.node;
-  const dottedExpressionParts: Doc[] = [];
-  const dottedExpressionDoc: Doc = path.call(print, "dottedExpr", "value");
+  const args = (path.node as Record<string, unknown>)[argsKey] as jorje.Expr[];
+  if (args.length === 0) {
+    return "()";
+  }
+  const printed: Doc[] = path.map(print, argsKey);
+  const lastIndex = printed.length - 1;
+  const printedArguments: Doc[] = printed.map((doc, index) =>
+    index === lastIndex ? doc : [doc, ",", line],
+  );
+  const allArgsBrokenOut = () =>
+    group(["(", indent([line, ...printedArguments]), line, ")"], {
+      shouldBreak: true,
+    });
 
-  if (dottedExpressionDoc) {
-    dottedExpressionParts.push(dottedExpressionDoc);
-    if (shouldDottedExpressionBreak(path)) {
-      dottedExpressionParts.push(softline);
+  if (shouldExpandLastArg(args)) {
+    const headArgs = printedArguments.slice(0, -1);
+    if (headArgs.some((doc) => willBreak(doc))) {
+      return allArgsBrokenOut();
     }
-    if (node.isSafeNav) {
-      dottedExpressionParts.push("?");
+    const lastArg = printed[lastIndex] as Doc;
+    if (willBreak(lastArg)) {
+      return [
+        breakParent,
+        conditionalGroup([
+          ["(", ...headArgs, group(lastArg, { shouldBreak: true }), ")"],
+          allArgsBrokenOut(),
+        ]),
+      ];
     }
-    dottedExpressionParts.push(".");
-    return dottedExpressionParts;
+    return conditionalGroup([
+      ["(", ...headArgs, lastArg, ")"],
+      ["(", ...headArgs, group(lastArg, { shouldBreak: true }), ")"],
+      allArgsBrokenOut(),
+    ]);
   }
-  return "";
+
+  return group(["(", indent([softline, ...printedArguments]), softline, ")"], {
+    shouldBreak: printedArguments.some((doc) => willBreak(doc)),
+  });
 }
 
-function handleArrayExpressionIndex(
-  path: AstPath<Enriched<jorje.ArrayExpr>>,
-  print: PrintFn,
-  withGroup = true,
-): Doc {
-  const node = path.node;
-  let parts: Doc;
-  if (node.index["@class"] === APEX_TYPES.LITERAL_EXPRESSION) {
-    // For literal index, we will make sure it's always attached to the [],
-    // because it's usually short and will look bad being broken up.
-    parts = ["[", path.call(print, "index"), "]"];
-  } else {
-    parts = ["[", softline, path.call(print, "index"), dedent(softline), "]"];
-  }
-  return withGroup ? groupIndentConcat(parts) : parts;
+// ===== Member chains (port of Prettier's member-chain.js and member.js) =====
+
+type ChainNode =
+  | Enriched<jorje.VariableExpr>
+  | Enriched<jorje.MethodCallExpr>
+  | Enriched<jorje.ArrayExpr>;
+
+/** Docs for the parts of one chain node, recorded while it is printed. */
+interface ChainNodeDocs {
+  /** `.a.b` (or `a.b` for a chain root): jorje's glued name list. */
+  names?: Doc;
+  /** `(args)` for a method call. */
+  args?: Doc;
+  /** `[index]` for an array expression. */
+  index?: Doc;
+}
+const chainNodeDocs = new WeakMap<object, ChainNodeDocs>();
+/** Printed docs of the non-chain expressions that chains start from. */
+const chainRootDocs = new WeakMap<object, Doc>();
+
+/**
+ * One element of a linearized chain, mirroring Prettier's `printedNodes`.
+ * jorje folds `a.b.c(1)` into one node with names [a, b, c], so each name is
+ * its own Prettier-style member here. `glued` marks members that can't be
+ * preceded by a line break: names inside one jorje node, and the first name
+ * after `this`/`super` or a bare name list (#62, #98, #69).
+ */
+interface ChainElement {
+  type: "root" | "member" | "call" | "index";
+  doc: Doc;
+  rootKind?: "identifier" | "this" | "soql" | "other";
+  name?: string;
+  glued?: boolean;
+  numeric?: boolean;
+  args?: jorje.Expr[];
+  hasComment?: boolean;
+  /** The element ends with a trailing comment, which ends its group. */
+  hasTrailingComment?: boolean;
 }
 
-function handleVariableExpression(
-  path: AstPath<Enriched<jorje.VariableExpr>>,
-  print: PrintFn,
-): Doc {
-  const node = path.node;
-  const parentNode = getParentNode(path);
-  const nodeName = path.getName();
-  const { dottedExpr } = node;
-  const dottedExprValue = dottedExpr.value
-    ? asConcrete(dottedExpr.value)
-    : undefined;
-  const parts: Doc[] = [];
-  const dottedExpressionDoc = handleDottedExpression(path, print);
-  const isParentDottedExpression = checkIfParentIsDottedExpression(path);
-  const isDottedExpressionSoqlExpression =
-    dottedExprValue?.["@class"] === APEX_TYPES.SOQL_EXPRESSION ||
-    (dottedExprValue?.["@class"] === APEX_TYPES.ARRAY_EXPRESSION &&
-      dottedExprValue.expr["@class"] === APEX_TYPES.SOQL_EXPRESSION);
+/**
+ * What an inner chain node prints as: its parent prints the whole chain.
+ * Prettier still wraps it in the node's comments, which the parent picks
+ * back up (see splitChainComments).
+ */
+// A unique (empty) doc: Prettier wraps it in comments without copying it.
+const CHAIN_PLACEHOLDER: Doc = [];
 
-  parts.push(dottedExpressionDoc);
-  // Name chain
-  const nameDocs: Doc[] = path.map(print, "names");
-  parts.push(join(".", nameDocs));
+/**
+ * Split the doc Prettier printed for an inner chain node into the comments
+ * before and after it.
+ */
+function splitChainComments(
+  printed: Doc | undefined,
+): { leading: Doc; trailing: Doc } | undefined {
+  if (printed === CHAIN_PLACEHOLDER) {
+    return { leading: "", trailing: "" };
+  }
+  if (Array.isArray(printed)) {
+    const index = printed.indexOf(CHAIN_PLACEHOLDER);
+    if (index !== -1) {
+      return {
+        leading: printed.slice(0, index),
+        trailing: printed.slice(index + 1),
+      };
+    }
+  }
+  return undefined;
+}
 
-  // Technically, in a typical array expression (e.g: a[b]),
-  // the variable expression is a child of the array expression.
-  // However, for certain situation we need to print the [] part as part of
-  // the group from the variable expression. For example:
-  // a
-  //   .b
-  //   .c[
-  //     d.callMethod()
-  //   ]
-  // If we print the [] as part of the array expression, like we usually do,
-  // the result will be:
-  // a
-  //   .b
-  //   .c[
-  //   d.callMethod()
-  // ]
-  // Hence why we are deferring the printing of the [] part from handleArrayExpression
-  // to here.
+function getChainChild(node: ChainNode): jorje.Expr | undefined {
+  if (node["@class"] === APEX_TYPES.ARRAY_EXPRESSION) {
+    return node.expr;
+  }
+  return node.dottedExpr.value;
+}
+
+function getRootKind(node: {
+  "@class": string;
+}): NonNullable<ChainElement["rootKind"]> {
   if (
-    parentNode?.["@class"] === APEX_TYPES.ARRAY_EXPRESSION &&
-    nodeName === "expr"
+    node["@class"] === APEX_TYPES.THIS_VARIABLE_EXPRESSION ||
+    node["@class"] === APEX_TYPES.SUPER_VARIABLE_EXPRESSION
   ) {
-    path.callParent((innerPath: AstPath) => {
-      const withGroup = isParentDottedExpression || !!dottedExpressionDoc;
+    return "this";
+  }
+  return isSoqlOrSosl(node) ? "soql" : "other";
+}
 
-      parts.push(handleArrayExpressionIndex(innerPath, print, withGroup));
+/**
+ * Flatten a chain into Prettier-style elements. With `withDocs`, each element
+ * carries the doc recorded while its node was printed; without, only the
+ * structure is computed (for layout decisions made before printing).
+ */
+function linearizeChain(node: ChainNode, withDocs: boolean): ChainElement[] {
+  const elements: ChainElement[] = [];
+  const docs = withDocs ? chainNodeDocs.get(node) : undefined;
+  const child = getChainChild(node);
+  // Whether a line break may go before this node's first name.
+  let canBreakBefore = true;
+  if (child !== undefined) {
+    const comments = withDocs
+      ? splitChainComments(chainRootDocs.get(child))
+      : { leading: "", trailing: "" };
+    if (isChainNode(child) && comments !== undefined) {
+      const start = elements.length;
+      elements.push(...linearizeChain(child as ChainNode, withDocs));
+      if (hasComments(child)) {
+        const first = elements[start];
+        const last = elements[elements.length - 1];
+        if (first && last) {
+          first.doc = [comments.leading, first.doc];
+          last.doc = [last.doc, comments.trailing];
+          first.hasComment = true;
+          last.hasTrailingComment = true;
+        }
+      }
+      // jorje only splits a name list into separate nodes where the source
+      // already had whitespace, so a break there is known to compile.
+      canBreakBefore = true;
+    } else {
+      const rootKind = getRootKind(child);
+      elements.push({
+        type: "root",
+        doc: withDocs ? (chainRootDocs.get(child) ?? "") : "",
+        rootKind,
+        hasComment: hasComments(child),
+      });
+      canBreakBefore = rootKind !== "this";
+    }
+  }
+  if (node["@class"] === APEX_TYPES.ARRAY_EXPRESSION) {
+    elements.push({
+      type: "index",
+      doc: docs?.index ?? "",
+      numeric: isNumericLiteral(node.index),
+    });
+    return elements;
+  }
+  node.names.forEach((name, i) => {
+    // The names doc covers the whole list, so it goes on the first element.
+    const doc = i === 0 ? (docs?.names ?? "") : "";
+    if (child === undefined && i === 0) {
+      elements.push({
+        type: "root",
+        doc,
+        rootKind: "identifier",
+        name: name.value,
+      });
+    } else {
+      elements.push({
+        type: "member",
+        doc,
+        name: name.value,
+        // Breaking inside a name list can stop it compiling, e.g.
+        // `Schema\n.SObjectType` (#69).
+        glued: i > 0 || !canBreakBefore,
+      });
+    }
+  });
+  if (node["@class"] === APEX_TYPES.METHOD_CALL_EXPRESSION) {
+    elements.push({
+      type: "call",
+      doc: docs?.args ?? "",
+      args: node.inputParameters,
     });
   }
-  if (isParentDottedExpression || isDottedExpressionSoqlExpression) {
+  return elements;
+}
+
+function isFactory(name: string): boolean {
+  return /^[A-Z]|^[$_]+$/.test(name);
+}
+
+interface ChainAnalysis {
+  groups: ChainElement[][];
+  shouldMerge: boolean;
+  /** Whether Prettier would print (and label) this as a member chain. */
+  isMemberChain: boolean;
+}
+
+/** The grouping half of Prettier's `printMemberChain`. */
+function analyzeChain(
+  elements: ChainElement[],
+  isExpressionStatement: boolean,
+  tabWidth: number,
+): ChainAnalysis {
+  const isCall = (e: ChainElement | undefined) => e?.type === "call";
+  const isMemberish = (e: ChainElement | undefined) =>
+    e?.type === "member" || e?.type === "index";
+  const isNumericIndex = (e: ChainElement | undefined) =>
+    e?.type === "index" && e.numeric === true;
+
+  // The first group is the root, then any calls and numeric indexes, then
+  // (for a non-call root) all member accesses but the last.
+  const groups: ChainElement[][] = [];
+  let currentGroup: ChainElement[] = elements.slice(0, 1);
+  let i = 1;
+  for (; i < elements.length; i += 1) {
+    if (isCall(elements[i]) || isNumericIndex(elements[i])) {
+      currentGroup.push(elements[i] as ChainElement);
+    } else {
+      break;
+    }
+  }
+  if (!isCall(elements[0])) {
+    for (; i + 1 < elements.length; i += 1) {
+      if (isMemberish(elements[i]) && isMemberish(elements[i + 1])) {
+        currentGroup.push(elements[i] as ChainElement);
+      } else {
+        break;
+      }
+    }
+  }
+  groups.push(currentGroup);
+  // Each following group is members followed by calls.
+  currentGroup = [];
+  let hasSeenCall = false;
+  for (; i < elements.length; i += 1) {
+    const element = elements[i] as ChainElement;
+    if (hasSeenCall && isMemberish(element)) {
+      if (isNumericIndex(element)) {
+        currentGroup.push(element);
+        continue;
+      }
+      groups.push(currentGroup);
+      currentGroup = [];
+      hasSeenCall = false;
+    }
+    if (isCall(element)) {
+      hasSeenCall = true;
+    }
+    currentGroup.push(element);
+    if (element.hasTrailingComment) {
+      groups.push(currentGroup);
+      currentGroup = [];
+      hasSeenCall = false;
+    }
+  }
+  if (currentGroup.length > 0) {
+    groups.push(currentGroup);
+  }
+  // A group that can't start on its own line belongs to the one before it.
+  for (let g = groups.length - 1; g > 0; g -= 1) {
+    if (groups[g]?.[0]?.glued) {
+      groups[g - 1]?.push(...(groups[g] ?? []));
+      groups.splice(g, 1);
+    }
+  }
+
+  // Keep factory calls like `Database.query(q)` on the first line.
+  const shouldNotWrap = (): boolean => {
+    const hasComputed = groups[1]?.[0]?.type === "index";
+    const first = groups[0] ?? [];
+    if (first.length === 1) {
+      const head = first[0] as ChainElement;
+      const name = head.name ?? "";
+      return (
+        (head.rootKind === "this" ||
+          (head.rootKind === "identifier" &&
+            (isFactory(name) ||
+              (isExpressionStatement && name.length <= tabWidth) ||
+              hasComputed))) &&
+        !head.hasComment
+      );
+    }
+    const last = first[first.length - 1];
+    return (
+      last?.type === "member" && (isFactory(last.name ?? "") || hasComputed)
+    );
+  };
+  const shouldMerge = groups.length >= 2 && shouldNotWrap();
+  const cutoff = shouldMerge ? 3 : 2;
+  const hasComment = elements.some((e) => e.hasComment);
+  return {
+    groups,
+    shouldMerge,
+    isMemberChain: groups.length > cutoff || hasComment,
+  };
+}
+
+/** Whether a call's callee is a member access (`x.foo()`, not `foo()`). */
+function hasMemberCallee(elements: ChainElement[]): boolean {
+  return elements.length > 2;
+}
+
+function printElements(elements: ChainElement[]): Doc[] {
+  return elements.map((element) => element.doc);
+}
+
+/** The printing half of Prettier's `printMemberChain`. */
+function printMemberChain(
+  elements: ChainElement[],
+  isExpressionStatement: boolean,
+  options: ApexParserOptions,
+): Doc {
+  const { groups, shouldMerge, isMemberChain } = analyzeChain(
+    elements,
+    isExpressionStatement,
+    options.tabWidth,
+  );
+  const printedGroups = groups.map(printElements);
+  const oneLine = printedGroups;
+  if (!isMemberChain) {
+    return group(oneLine);
+  }
+  const printIndentedGroups = (rest: ChainElement[][]): Doc =>
+    rest.length === 0
+      ? ""
+      : indent(rest.map((g) => [hardline, printElements(g)]));
+  const expanded: Doc = [
+    printElements(groups[0] ?? []),
+    shouldMerge ? printElements(groups[1] ?? []) : "",
+    printIndentedGroups(groups.slice(shouldMerge ? 2 : 1)),
+  ];
+  const callArgs = elements
+    .filter((e) => e.type === "call")
+    .map((e) => e.args ?? []);
+  if (
+    elements.some((e) => e.hasComment) ||
+    (callArgs.length > 2 &&
+      callArgs.some((args) =>
+        args.some((arg) => !isSimpleCallArgument(arg)),
+      )) ||
+    printedGroups.slice(0, -1).some((g) => willBreak(g))
+  ) {
+    return group(expanded);
+  }
+  return [
+    willBreak(oneLine) ? breakParent : "",
+    conditionalGroup([oneLine, expanded]),
+  ];
+}
+
+/**
+ * Print a whole chain from its outermost node: a member chain up to the last
+ * call, then any trailing member lookups (port of `printMemberExpression`).
+ */
+function printChain(path: AstPath<ChainNode>, options: ApexParserOptions): Doc {
+  const elements = linearizeChain(path.node, true);
+  const { parent } = getEnclosing(path);
+  let lastCall = -1;
+  elements.forEach((element, i) => {
+    if (element.type === "call") {
+      lastCall = i;
+    }
+  });
+  const prefix = elements.slice(0, lastCall + 1);
+  const rest = elements.slice(lastCall + 1);
+  const parts: Doc[] = [];
+  let objectIsMemberChain = false;
+  if (lastCall === -1) {
+    parts.push(elements[0]?.doc ?? "");
+    rest.shift();
+  } else if (hasMemberCallee(prefix)) {
+    objectIsMemberChain = analyzeChain(
+      prefix,
+      false,
+      options.tabWidth,
+    ).isMemberChain;
+    parts.push(
+      printMemberChain(
+        prefix,
+        rest.length === 0 &&
+          parent?.["@class"] === APEX_TYPES.EXPRESSION_STATEMENT,
+        options,
+      ),
+    );
+  } else {
+    parts.push(printElements(prefix));
+  }
+  if (rest.length === 0) {
     return parts;
   }
-  return groupIndentConcat(parts);
+  const lastCallElement = elements[lastCall];
+  const objectIsCallWithArguments =
+    lastCallElement !== undefined && (lastCallElement.args?.length ?? 0) > 0;
+  const parentClass = parent?.["@class"];
+  const shouldInlineAll =
+    (parentClass === APEX_TYPES.ASSIGNMENT_EXPRESSION &&
+      getIdentifierName((parent as unknown as jorje.AssignmentExpr).left) ===
+        undefined) ||
+    ((parentClass === APEX_TYPES.ASSIGNMENT_EXPRESSION ||
+      parentClass === APEX_TYPES.VARIABLE_DECLARATION) &&
+      (objectIsCallWithArguments || objectIsMemberChain));
+  rest.forEach((element, i) => {
+    const previous = i === 0 ? elements[Math.max(lastCall, 0)] : rest[i - 1];
+    const shouldInline =
+      shouldInlineAll ||
+      element.type === "index" ||
+      element.glued === true ||
+      // Apex-specific: what follows a query's `]` stays attached to it.
+      previous?.rootKind === "soql" ||
+      (previous?.type === "index" &&
+        elements[0]?.rootKind === "soql" &&
+        lastCall === -1);
+    parts.push(
+      shouldInline ? element.doc : group(indent([softline, element.doc])),
+    );
+  });
+  return parts;
+}
+
+function isChainConsumer(path: AstPath): boolean {
+  const { parent, key } = getEnclosing(path, false);
+  return (
+    isChainNode(parent) &&
+    ((key === "dottedExpr" &&
+      parent?.["@class"] !== APEX_TYPES.ARRAY_EXPRESSION) ||
+      (key === "expr" && parent?.["@class"] === APEX_TYPES.ARRAY_EXPRESSION))
+  );
+}
+
+/**
+ * Shared handler for the nodes that make up chains. Inner nodes only record
+ * their docs; the outermost node of a chain prints the whole chain.
+ */
+function handleChainNode(
+  path: AstPath<ChainNode>,
+  print: PrintFn,
+  options: ApexParserOptions,
+): Doc {
+  const node = path.node;
+  const child = getChainChild(node);
+  if (child !== undefined) {
+    const childDoc: Doc =
+      node["@class"] === APEX_TYPES.ARRAY_EXPRESSION
+        ? path.call(print, "expr")
+        : (path as AstPath<Enriched<jorje.MethodCallExpr>>).call(
+            print,
+            "dottedExpr",
+            "value",
+          );
+    chainRootDocs.set(child, childDoc);
+  }
+  const docs: ChainNodeDocs = {};
+  if (node["@class"] === APEX_TYPES.ARRAY_EXPRESSION) {
+    const indexDoc: Doc = path.call(print, "index");
+    // A literal index is short and looks bad broken up.
+    docs.index =
+      node.index["@class"] === APEX_TYPES.LITERAL_EXPRESSION
+        ? ["[", indexDoc, "]"]
+        : group(["[", indent([softline, indexDoc]), softline, "]"]);
+  } else {
+    const namesDoc = join(".", path.map(print, "names"));
+    docs.names =
+      child === undefined ? namesDoc : [node.isSafeNav ? "?." : ".", namesDoc];
+    if (node["@class"] === APEX_TYPES.METHOD_CALL_EXPRESSION) {
+      docs.args = printCallArguments(path, print);
+    }
+  }
+  chainNodeDocs.set(node, docs);
+  // The parent chain node prints this one as part of the whole chain.
+  if (isChainConsumer(path)) {
+    return CHAIN_PLACEHOLDER;
+  }
+  return printChain(path, options);
 }
 
 function handleJavaVariableExpression(
@@ -1659,19 +2041,7 @@ function handleNewStandard(
   path: AstPath<Enriched<jorje.NewStandard>>,
   print: PrintFn,
 ): Doc {
-  const paramDocs: Doc[] = handleInputParameters(path, print);
-  const parts: Doc[] = [];
-  // Type
-  parts.push(path.call(print, "type"));
-  // Params
-  parts.push("(");
-  if (paramDocs.length > 0) {
-    parts.push(softline);
-    parts.push(join([",", line], paramDocs));
-    parts.push(dedent(softline));
-  }
-  parts.push(")");
-  return groupIndentConcat(parts);
+  return [path.call(print, "type"), printCallArguments(path, print)];
 }
 
 function handleNewKeyValue(
@@ -1717,174 +2087,25 @@ function handleThisMethodCallExpression(
   path: AstPath<Enriched<jorje.ThisMethodCallExpr>>,
   print: PrintFn,
 ): Doc {
-  const parts: Doc[] = [];
-  parts.push("this");
-  parts.push("(");
-  parts.push(softline);
-  const paramDocs: Doc[] = handleInputParameters(path, print);
-  parts.push(join([",", line], paramDocs));
-  parts.push(dedent(softline));
-  parts.push(")");
-  return groupIndentConcat(parts);
+  return ["this", printCallArguments(path, print)];
 }
 
 function handleSuperMethodCallExpression(
   path: AstPath<Enriched<jorje.SuperMethodCallExpr>>,
   print: PrintFn,
 ): Doc {
-  const parts: Doc[] = [];
-  parts.push("super");
-  parts.push("(");
-  parts.push(softline);
-  const paramDocs: Doc[] = handleInputParameters(path, print);
-  parts.push(join([",", line], paramDocs));
-  parts.push(dedent(softline));
-  parts.push(")");
-  return groupIndentConcat(parts);
-}
-
-function handleMethodCallExpression(
-  path: AstPath<Enriched<jorje.MethodCallExpr>>,
-  print: PrintFn,
-): Doc {
-  const node = path.node;
-  const parentNode = getParentNode(path);
-  const nodeName = path.getName();
-  const { dottedExpr } = node;
-  const dottedExprValue = dottedExpr.value
-    ? asConcrete(dottedExpr.value)
-    : undefined;
-  const isParentDottedExpression = checkIfParentIsDottedExpression(path);
-  const isDottedExpressionSoqlExpression =
-    dottedExprValue?.["@class"] === APEX_TYPES.SOQL_EXPRESSION ||
-    (dottedExprValue?.["@class"] === APEX_TYPES.ARRAY_EXPRESSION &&
-      dottedExprValue.expr["@class"] === APEX_TYPES.SOQL_EXPRESSION);
-  const isDottedExpressionThisVariableExpression =
-    dottedExprValue?.["@class"] === APEX_TYPES.THIS_VARIABLE_EXPRESSION;
-  const isDottedExpressionSuperVariableExpression =
-    dottedExprValue?.["@class"] === APEX_TYPES.SUPER_VARIABLE_EXPRESSION;
-
-  const dottedExpressionDoc = handleDottedExpression(path, print);
-  const nameDocs: Doc[] = path.map(print, "names");
-  const paramDocs: Doc[] = handleInputParameters(path, print);
-
-  const resultParamDoc =
-    paramDocs.length > 0
-      ? [softline, join([",", line], paramDocs), dedent(softline)]
-      : "";
-
-  const methodCallChainDoc = join(".", nameDocs);
-
-  // Handling the array expression index.
-  // Technically, in this statement: a()[b],
-  // the method call expression is a child of the array expression.
-  // However, for certain situation we need to print the [] part as part of
-  // the group from the method call expression. For example:
-  // a
-  //   .b
-  //   .c()[
-  //     d.callMethod()
-  //   ]
-  // If we print the [] as part of the array expression, like we usually do,
-  // the result will be:
-  // a
-  //   .b
-  //   .c()[
-  //   d.callMethod()
-  // ]
-  // Hence why we are deferring the printing of the [] part from handleArrayExpression
-  // to here.
-  let arrayIndexDoc: Doc = "";
-  if (
-    parentNode?.["@class"] === APEX_TYPES.ARRAY_EXPRESSION &&
-    nodeName === "expr"
-  ) {
-    path.callParent((innerPath: AstPath) => {
-      const withGroup = isParentDottedExpression || !!dottedExpressionDoc;
-
-      arrayIndexDoc = handleArrayExpressionIndex(innerPath, print, withGroup);
-    });
-  }
-  let resultDoc: Doc;
-  const noGroup =
-    // If this is a nested dotted expression, we do not want to group it,
-    // since we want it to be part of the method call chain group, e.g:
-    // a
-    //   .b()  // <- this node here
-    //   .c()  // <- this node here
-    //   .d()
-    isParentDottedExpression ||
-    // If dotted expression is SOQL and this in inside a binaryish expression,
-    // we shouldn't group it, otherwise there will be extraneous indentations,
-    // for example:
-    // Boolean a =
-    //   [
-    //     SELECT Id FROM Contact
-    //   ].size() > 0
-    (isDottedExpressionSoqlExpression && isBinaryish(parentNode)) ||
-    // If dotted expression is a `super` or `this` variable expression, we
-    // know that this is only one level deep and there's no need to group, e.g:
-    // `this.simpleMethod();` or `super.simpleMethod();`
-    isDottedExpressionThisVariableExpression ||
-    isDottedExpressionSuperVariableExpression;
-  if (noGroup) {
-    resultDoc = [
-      dottedExpressionDoc,
-      methodCallChainDoc,
-      "(",
-      group(indent(resultParamDoc)),
-      ")",
-      arrayIndexDoc,
-    ];
-  } else {
-    // This means it is the highest level method call expression,
-    // and we do need to group and indent the expressions in it, e.g:
-    // a
-    //   .b()
-    //   .c()
-    //   .d()  // <- this node here
-    resultDoc = group(
-      indent([
-        dottedExpressionDoc,
-        // If there is no dottedExpr, we should group the method call chain
-        // to have this effect:
-        // a.callMethod(  // <- 2 names (a and callMethod)
-        //   'a',
-        //   'b'
-        // )
-        // Otherwise we don't want to group them, so that they're part of the
-        // parent group. It will format this code:
-        // a.b().c().callMethod('a', 'b') // <- 4 names (a, b, c, callMethod)
-        // into this:
-        // a.b()
-        //   .c()
-        //   .callMethod('a', 'b')
-        dottedExpressionDoc ? methodCallChainDoc : group(methodCallChainDoc),
-        "(",
-        dottedExpressionDoc
-          ? group(indent(resultParamDoc))
-          : group(resultParamDoc),
-        ")",
-        arrayIndexDoc,
-      ]),
-    );
-  }
-  return resultDoc;
+  return ["super", printCallArguments(path, print)];
 }
 
 function handleJavaMethodCallExpression(
   path: AstPath<Enriched<jorje.JavaMethodCallExpr>>,
   print: PrintFn,
 ): Doc {
-  const parts: Doc[] = [];
-  parts.push("java:");
-  parts.push(join(".", path.map(print, "names")));
-  parts.push("(");
-  parts.push(softline);
-  parts.push(join([",", line], handleInputParameters(path, print)));
-  parts.push(dedent(softline));
-  parts.push(")");
-  return groupIndentConcat(parts);
+  return [
+    "java:",
+    join(".", path.map(print, "names")),
+    printCallArguments(path, print),
+  ];
 }
 
 function handleNestedExpression(
@@ -2264,30 +2485,6 @@ function handleStructuredVersion(
   parts.push(".");
   parts.push(path.call(print, "minor"));
   return parts;
-}
-
-function handleArrayExpression(
-  path: AstPath<Enriched<jorje.ArrayExpr>>,
-  print: PrintFn,
-): Doc {
-  const node = path.node;
-  const parts: Doc[] = [];
-  const expressionDoc: Doc = path.call(print, "expr");
-  // In certain situations we need to defer printing the [] part to be part of
-  // the `expr` printing. Take a look at handleVariableExpression or
-  // handleMethodCallExpression for example.
-  if (
-    node.expr &&
-    (node.expr["@class"] === APEX_TYPES.VARIABLE_EXPRESSION ||
-      node.expr["@class"] === APEX_TYPES.METHOD_CALL_EXPRESSION)
-  ) {
-    return expressionDoc;
-  }
-  // For the rest of the situations we can safely print the [index] as part
-  // of the array expression group.
-  parts.push(expressionDoc);
-  parts.push(handleArrayExpressionIndex(path, print, /* withGroup */ true));
-  return groupConcat(parts);
 }
 
 function handleCastExpression(
@@ -3765,7 +3962,7 @@ const singleNodeHandlers = {
   [APEX_TYPES.BOOLEAN_EXPRESSION]: handleBinaryishExpression,
   [APEX_TYPES.ASSIGNMENT_EXPRESSION]: handleAssignmentExpression,
   [APEX_TYPES.NESTED_EXPRESSION]: handleNestedExpression,
-  [APEX_TYPES.VARIABLE_EXPRESSION]: handleVariableExpression,
+  [APEX_TYPES.VARIABLE_EXPRESSION]: handleChainNode,
   [APEX_TYPES.JAVA_VARIABLE_EXPRESSION]: handleJavaVariableExpression,
   [APEX_TYPES.LITERAL_EXPRESSION]: handleLiteralExpression,
   [APEX_TYPES.BINARY_EXPRESSION]: handleBinaryishExpression,
@@ -3775,7 +3972,7 @@ const singleNodeHandlers = {
     path.call(print, "variable"),
   ],
   [APEX_TYPES.NEW_EXPRESSION]: handleNewExpression,
-  [APEX_TYPES.METHOD_CALL_EXPRESSION]: handleMethodCallExpression,
+  [APEX_TYPES.METHOD_CALL_EXPRESSION]: handleChainNode,
   [APEX_TYPES.JAVA_METHOD_CALL_EXPRESSION]: handleJavaMethodCallExpression,
   [APEX_TYPES.THIS_VARIABLE_EXPRESSION]: () => "this",
   [APEX_TYPES.SUPER_VARIABLE_EXPRESSION]: () => "super",
@@ -3784,7 +3981,7 @@ const singleNodeHandlers = {
   [APEX_TYPES.CAST_EXPRESSION]: handleCastExpression,
   [APEX_TYPES.INSTANCE_OF_EXPRESSION]: handleInstanceOfExpression,
   [APEX_TYPES.PACKAGE_VERSION_EXPRESSION]: handlePackageVersionExpression,
-  [APEX_TYPES.ARRAY_EXPRESSION]: handleArrayExpression,
+  [APEX_TYPES.ARRAY_EXPRESSION]: handleChainNode,
   [APEX_TYPES.CLASS_REF_EXPRESSION]: (path: AstPath, print: PrintFn) => [
     path.call(print, "type"),
     ".",

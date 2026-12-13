@@ -9,8 +9,7 @@ public class Assignment {
     aParticularlyLongAndObnoxiousNameForIllustrativePurposes = anotherVeryLongNameForIllustrativePurposes;
 
     // prettier: tests/format/js/assignment-expression/issue-2482-1.js (A2 member on string literal)
-    aParticularlyLongAndObnoxiousNameForIllustrativePurposes = 'a very long string for illustrative purposes'
-      .length();
+    aParticularlyLongAndObnoxiousNameForIllustrativePurposes = 'a very long string for illustrative purposes'.length();
 
     // prettier: tests/format/js/assignment-expression/issue-2482-1.js (A3 zero-arg call)
     aParticularlyLongAndObnoxiousNameForIllustrativePurposes = anotherVeryLongNameForIllustrativePurposes();
@@ -30,11 +29,10 @@ public class Assignment {
 
     // prettier: tests/format/js/assignment-expression/chain.js (A7 long chain)
     bifornCringerMoshedPerplexSawder = askTrovenaBeenaDependsRowans = glimseGlyphsHazardNoopsTieTie = x = averredBathersBoxroomBuggyNurl = anodyneCondosMal(
-        sdsadsa,
-        dasdas,
-        asd(sdf)
-      )
-      .ateOverateRetinol = annularCooeedSplicesWalksWayWay =
+      sdsadsa,
+      dasdas,
+      asd(sdf)
+    ).ateOverateRetinol = annularCooeedSplicesWalksWayWay =
       kochabCooieGameOnOboleUnweave + kochabCooieGameOnOboleUnweave;
     // prettier: tests/format/js/assignment-expression/chain.js (A7 short chain)
     a = b = c;
@@ -67,9 +65,8 @@ public class Assignment {
     // prettier: tests/format/js/assignment-expression/issue-4094.js (A13 call with non-short argument)
     if (something) {
       Integer otherBrandsWithThisAdjacencyCount123 = Object.values(
-          edge.to.edges
-        )
-        .length;
+        edge.to.edges
+      ).length;
     }
 
     // prettier: tests/format/js/assignment-expression/lone-arg.js (A14 lone argument with comment)
@@ -88,10 +85,9 @@ public class Assignment {
 
     // prettier: tests/format/js/assignment-expression/issue-2184.js (A16 binary as member object)
     Decimal areaPercentageDiff = (
-        topRankedZoneFit.areaPercentageRemaining -
-        previousZoneFitNow.areaPercentageRemaining
-      )
-      .setScale(2);
+      topRankedZoneFit.areaPercentageRemaining -
+      previousZoneFitNow.areaPercentageRemaining
+    ).setScale(2);
 
     // prettier: tests/format/js/member-expression/expand.js (A17 computed index RHS)
     Object veryVeryVeryVeryVeryVeryVeryLong = doc.expandedStates[

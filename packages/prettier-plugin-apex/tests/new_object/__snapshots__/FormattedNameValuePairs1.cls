@@ -4,8 +4,7 @@ public class NameValuePairs {
     Contact newContact = new Contact(
       FirstName = 'test',
       LastName = 'contact',
-      AccountId = [SELECT Id FROM Account LIMIT 1]
-      .Id
+      AccountId = [SELECT Id FROM Account LIMIT 1].Id
     );
     // issue #319 (query breaks, property chain stays attached)
     Contact newContact = new Contact(
@@ -16,8 +15,7 @@ public class NameValuePairs {
         FROM Contact
         WHERE Name = 'Some Long Name'
         LIMIT 1
-      ]
-      .Another__r.Yet__r.Account.Id
+      ].Another__r.Yet__r.Account.Id
     );
     // issue #319 (outside a constructor)
     Id accountId = [
@@ -25,15 +23,13 @@ public class NameValuePairs {
       FROM Account
       WHERE Name = 'Some Fairly Long Account Name'
       LIMIT 1
-    ]
-    .Id;
+    ].Id;
 
     // issue #1342 (case 1)
     REP_obj_casosProductos__c nuevoCasoProducto = new REP_obj_casosProductos__c(
       /*Name = ESDIM_cls_metodosComunes.TEST,*/ REP_fld_product__c = equiposMaestro[
-          i
-        ]
-        .Id,
+        i
+      ].Id,
       REP_fld_caso__c = lstCase[i].Id
     );
     insert nuevoCasoProducto;
@@ -61,8 +57,12 @@ public class NameValuePairs {
     );
     // apex-specific (short key, SOQL value)
     Contact c = new Contact(
-      Id = [SELECT Id FROM Contact WHERE Email = 'someone@example.com' LIMIT 1]
-      .Id
+      Id = [
+        SELECT Id
+        FROM Contact
+        WHERE Email = 'someone@example.com'
+        LIMIT 1
+      ].Id
     );
   }
 
@@ -88,8 +88,11 @@ public class NameValuePairs {
     );
     // apex-specific (long key, SOQL value that fits)
     Case c = new Case(
-      Very_Long_Custom_Lookup_Field_Name__c = [SELECT Id FROM Account LIMIT 1]
-      .Id,
+      Very_Long_Custom_Lookup_Field_Name__c = [
+        SELECT Id
+        FROM Account
+        LIMIT 1
+      ].Id,
       Subject = 'Test'
     );
     // apex-specific (long key, SOQL value that breaks)
@@ -99,8 +102,7 @@ public class NameValuePairs {
         FROM Account
         WHERE Name = 'Some Fairly Long Account Name That Breaks'
         LIMIT 1
-      ]
-      .Id,
+      ].Id,
       LastName = 'Smith'
     );
     // apex-specific (long key, string value too long for its own line)

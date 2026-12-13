@@ -34,8 +34,9 @@ public class NullCoalescingUpstream {
     // prettier: tests/format/js/binary-expression/inline-object-array.js (B6 with ||)
     this.enabled =
       isEnabled ||
-      new Set<String>{ 'mock-module', '/nux/mock-module', 'another' }
-        .contains(name);
+      new Set<String>{ 'mock-module', '/nux/mock-module', 'another' }.contains(
+        name
+      );
 
     // apex-specific (?? chain breaks)
     String resolvedName =
@@ -144,49 +145,45 @@ public class NullCoalescingUpstream {
     // apex-specific (if condition, short type head)
     if (
       (
-          selectedIds ?? new Set<Id>{
-            defaultAccountId,
-            fallbackAccountId,
-            anotherFallbackAccountId
-          }
-        )
-        .contains(recordId)
+        selectedIds ?? new Set<Id>{
+          defaultAccountId,
+          fallbackAccountId,
+          anotherFallbackAccountId
+        }
+      ).contains(recordId)
     ) {
       doThings();
     }
     // apex-specific (if condition, long type head)
     if (
       (
-          fieldsByObjectName ?? new Map<String, List<Schema.SObjectField>>{
-            'Account' => new List<Schema.SObjectField>()
-          }
-        )
-        .containsKey(objectName)
+        fieldsByObjectName ?? new Map<String, List<Schema.SObjectField>>{
+          'Account' => new List<Schema.SObjectField>()
+        }
+      ).containsKey(objectName)
     ) {
       doThings();
     }
     // apex-specific (if condition, type head does not fit)
     if (
       (
-          cachedFieldsByObjectNameForTheCurrentUser ??
-            new Map<String, List<Schema.SObjectField>>{
-              'Account' => new List<Schema.SObjectField>()
-            }
-        )
-        .containsKey(objectName)
+        cachedFieldsByObjectNameForTheCurrentUser ??
+          new Map<String, List<Schema.SObjectField>>{
+            'Account' => new List<Schema.SObjectField>()
+          }
+      ).containsKey(objectName)
     ) {
       doThings();
     }
     // apex-specific (if condition, ?? as operand of ==)
     if (
       (
-          enabledFeatures ?? new Set<String>{
-            'FeatureOne',
-            'FeatureTwo',
-            'FeatureThree'
-          }
-        )
-        .size() == 0
+        enabledFeatures ?? new Set<String>{
+          'FeatureOne',
+          'FeatureTwo',
+          'FeatureThree'
+        }
+      ).size() == 0
     ) {
       doThings();
     }

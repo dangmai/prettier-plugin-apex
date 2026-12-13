@@ -23,7 +23,10 @@ public class MemberChain {
     Column column = new Column(null, conn).table(data.table).json(data.column);
 
     // prettier: tests/format/js/method-chain/square_0.js (C4 [0] after call)
-    String version = someLongString.split('jest version =').pop().split(EOL)[0]
+    String version = someLongString
+      .split('jest version =')
+      .pop()
+      .split(EOL)[0]
       .trim();
     // prettier: tests/format/js/method-chain/square_0.js (C4 call head with [0])
     Integer component = find('.org-lclp-edit-copy-url-banner__link')[0]
@@ -31,15 +34,14 @@ public class MemberChain {
       .indexOf(this.landingPageLink);
 
     // prettier: tests/format/js/method-chain/bracket_0-1.js (C5 member access then chain)
-    Object thingamabobMetaAlias = path.scope.getProgramParent()
-        .path.get('body')[0]
-      .node;
+    Object thingamabobMetaAlias = path.scope.getProgramParent().path.get(
+      'body'
+    )[0].node;
 
     // prettier: tests/format/js/method-chain/this.js (C6 this head)
     List<Object> sel = this.connections.concat(
-        this.activities.concat(this.operators)
-      )
-      .filter(isSelected);
+      this.activities.concat(this.operators)
+    ).filter(isSelected);
 
     // prettier: tests/format/js/method-chain/complex-args.js (C7 chain as only argument)
     client.execute(
@@ -50,23 +52,21 @@ public class MemberChain {
     (a ? b : c).d().e().f();
     // prettier: tests/format/js/method-chain/conditional.js (C8 ternary head, one call)
     (valid
-        ? helper.responseBody(this.currentUser)
-        : helper.responseBody(this.defaultUser))
-      .mapAll();
+      ? helper.responseBody(this.currentUser)
+      : helper.responseBody(this.defaultUser)).mapAll();
     // prettier: tests/format/js/method-chain/conditional.js (C8 ternary head, two calls)
     (valid
-        ? helper.responseBody(this.currentUser)
-        : helper.responseBody(this.defaultUser))
+      ? helper.responseBody(this.currentUser)
+      : helper.responseBody(this.defaultUser))
       .mapAll()
       .filter();
 
     // prettier: tests/format/js/method-chain/conditional.js (C9 ternary in computed index)
     object[
-        valid
-          ? helper.responseBody(this.currentUser)
-          : helper.responseBody(defaultUser)
-      ]
-      .mapAll();
+      valid
+        ? helper.responseBody(this.currentUser)
+        : helper.responseBody(defaultUser)
+    ].mapAll();
 
     // prettier: tests/format/js/method-chain/18171.js (C10 safe navigation in call argument)
     callExprssion(
@@ -86,24 +86,20 @@ public class MemberChain {
     this.bla(); //
 
     // prettier: tests/format/js/member-expression/expand.js (C12 capitalized member merges)
-    window.FooClient.setVars(
-        new Map<String, Object>{
-          'locale' => getFooLocale(page),
-          'authorizationToken' => data.token
-        }
-      )
-      .initVerify('foo_container');
+    window.FooClient.setVars(new Map<String, Object>{
+      'locale' => getFooLocale(page),
+      'authorizationToken' => data.token
+    }).initVerify('foo_container');
     // prettier: tests/format/js/member-expression/expand.js (C12 lowercase member does not merge)
-    window.FooClient.something.setVars(
-        new Map<String, Object>{
-          'locale' => getFooLocale(page),
-          'authorizationToken' => data.token
-        }
-      )
-      .initVerify('foo_container');
+    window.FooClient.something.setVars(new Map<String, Object>{
+      'locale' => getFooLocale(page),
+      'authorizationToken' => data.token
+    }).initVerify('foo_container');
 
     // prettier: tests/format/js/method-chain/issue-11298.js (C13 >2 calls with non-simple argument)
-    foo(a + 1).bar().baz();
+    foo(a + 1)
+      .bar()
+      .baz();
     // prettier: tests/format/js/method-chain/13018.js (C13 >2 calls with simple unary argument)
     foo(-a).bar().leet();
 
@@ -120,13 +116,12 @@ public class MemberChain {
 
     // issue #435
     new Flow.Interview.Termination_Handle_Legal_Comments_and_Chatter_Posts(
-        new Map<String, Object>{
-          'varCaseId' => currCase.Id,
-          'varAccountId' => currCase.AccountId,
-          'varType' => chatterType
-        }
-      )
-      .start();
+      new Map<String, Object>{
+        'varCaseId' => currCase.Id,
+        'varAccountId' => currCase.AccountId,
+        'varType' => chatterType
+      }
+    ).start();
 
     // issue #1762
     ACCT_IndividualAccounts_TDTM.defaultRecTypeId = UTIL_Describe_API.getAdminAccRecTypeID();

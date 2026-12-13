@@ -37,13 +37,12 @@ hello''';
     String message = '''
       Hello ${firstName},
       Your order was dispatched on ${dispatchDate}
-    '''
-      .template(
-        new Map<String, Object>{
-          'firstName' => 'Paul',
-          'dispatchDate' => Date.today()
-        }
-      );
+    '''.template(
+      new Map<String, Object>{
+        'firstName' => 'Paul',
+        'dispatchDate' => Date.today()
+      }
+    );
   }
 
   void asMethodArgument() {
@@ -55,8 +54,9 @@ hello''';
   void inReturn() {
     return '''
       returned directly
-    '''
-      .template(new Map<String, Object>{ 'x' => 1 });
+    '''.template(new Map<String, Object>{
+      'x' => 1
+    });
   }
 
   void inExpressions() {

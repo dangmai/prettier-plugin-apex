@@ -194,11 +194,10 @@ public class BinaryExpressions {
     x = (veryLongVeryLongVeryLong || e).prop;
     // prettier: tests/format/js/member-expression/logical.js (B18 long binary as member object)
     x = (
-        veryLongVeryLongVeryLong ||
-        anotherVeryLongVeryLongVeryLong ||
-        veryVeryVeryLongError
-      )
-      .prop;
+      veryLongVeryLongVeryLong ||
+      anotherVeryLongVeryLongVeryLong ||
+      veryVeryVeryLongError
+    ).prop;
 
     // prettier: tests/format/js/logical-expression/issue-7024.js (B19 redundant parens across ||)
     Boolean radioSelectedAttr =

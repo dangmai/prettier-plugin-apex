@@ -84,9 +84,8 @@ public class UpstreamTernary {
 		foo8 = (condition ? firstValue : secondValue)[SomeType];
 		// prettier: tests/format/js/ternaries/indent-after-paren.js (D11 ternary as member object)
 		foo13 = (coooooooooooooooooooooooooooooooooooooooooooooooooooond
-				? baaaaaaaaaaaaaaaaaaaaar
-				: baaaaaaaaaaaaaaaaaaaaaz)
-			.Fooooooooooo.Fooooooooooo;
+			? baaaaaaaaaaaaaaaaaaaaar
+			: baaaaaaaaaaaaaaaaaaaaaz).Fooooooooooo.Fooooooooooo;
 
 		// prettier: tests/format/js/conditional-expression/new-expression.js (D12 ternary as new argument)
 		TestConsole testConsole = new TestConsole(
@@ -104,9 +103,8 @@ public class UpstreamTernary {
 
 		// prettier: tests/format/js/member-expression/conditional.js (D13 ternary as member object under assignment)
 		x = (valid
-				? helper.responseBody(this.currentUser)
-				: helper.responseBody(this.defaultUser))
-			.prop;
+			? helper.responseBody(this.currentUser)
+			: helper.responseBody(this.defaultUser)).prop;
 	}
 
 	Object returnIndexed() {
