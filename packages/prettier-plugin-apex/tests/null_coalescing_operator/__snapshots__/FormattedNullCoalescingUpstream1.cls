@@ -25,12 +25,11 @@ public class NullCoalescingUpstream {
     // prettier: tests/format/js/binary-expression/inline-object-array.js (B6 non-empty initializer right operand)
     this.steps = steps ?? new List<String>{ 'mock-module', '/nux/mock-module' };
     // prettier: tests/format/js/binary-expression/inline-object-array.js (B6 non-empty initializer right operand, breaks)
-    this.steps =
-      steps ?? new List<String>{
-        'mock-module',
-        '/nux/mock-module',
-        'another-mock-module'
-      };
+    this.steps = steps ?? new List<String>{
+      'mock-module',
+      '/nux/mock-module',
+      'another-mock-module'
+    };
     // prettier: tests/format/js/binary-expression/inline-object-array.js (B6 with ||)
     this.enabled =
       isEnabled ||
@@ -50,21 +49,19 @@ public class NullCoalescingUpstream {
     // apex-specific (short type head, fits on one line)
     List<String> names = existingNames ?? new List<String>{ 'Alpha', 'Beta' };
     // apex-specific (short type head fits, initializer breaks)
-    List<String> names =
-      existingNames ?? new List<String>{
-        'Alpha',
-        'Beta',
-        'Gamma',
-        'Delta',
-        'Epsilon',
-        'Zeta'
-      };
+    List<String> names = existingNames ?? new List<String>{
+      'Alpha',
+      'Beta',
+      'Gamma',
+      'Delta',
+      'Epsilon',
+      'Zeta'
+    };
     // apex-specific (Map with short type head fits, initializer breaks)
-    Map<String, String> labels =
-      cachedLabels ?? new Map<String, String>{
-        'Account' => 'Customer',
-        'Contact' => 'Person'
-      };
+    Map<String, String> labels = cachedLabels ?? new Map<String, String>{
+      'Account' => 'Customer',
+      'Contact' => 'Person'
+    };
     // apex-specific (long type head does not fit after ??)
     Map<String, List<Schema.SObjectField>> fieldsByObjectName =
       cachedFieldsByObjectName ?? new Map<String, List<Schema.SObjectField>>{
@@ -80,8 +77,8 @@ public class NullCoalescingUpstream {
           'Account' => new List<Schema.SObjectField>{ Account.Name }
         };
     // apex-specific (long type head does not fit after ??, plain assignment)
-    fieldsByObjectName =
-      cachedFieldsByObjectName ?? new Map<String, List<Schema.SObjectField>>{
+    fieldsByObjectName = cachedFieldsByObjectName ??
+      new Map<String, List<Schema.SObjectField>>{
         'Contact' => new List<Schema.SObjectField>{ Contact.LastName }
       };
   }

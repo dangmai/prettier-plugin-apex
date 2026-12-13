@@ -39,15 +39,19 @@ import {
   getIdentifierName,
   getOperator,
   hasComments,
+  hasLeadingOwnLineComment,
   hasTrailingLineComment,
   isAssignmentLike,
   isBinaryish,
+  isBooleanLiteral,
   isChainNode,
   isInlineLogicalExpression,
+  isLoneShortArgument,
   isNumericLiteral,
   isSimpleCallArgument,
   isSoqlHeaded,
   isSoqlOrSosl,
+  isStringLiteral,
   needsClarifyingParentheses,
   shouldExpandLastArg,
   shouldFlatten,
@@ -68,11 +72,13 @@ const {
   indent,
   indentIfBreak,
   join,
+  label,
   line,
+  lineSuffixBoundary,
   softline,
 } = docBuilders;
 const docUtils = prettier.doc.utils;
-const { willBreak } = docUtils;
+const { canBreak, willBreak } = docUtils;
 
 type PrintFn = (path: AstPath) => Doc;
 
@@ -173,6 +179,12 @@ function handleReturnStatement(
       ]),
       ";",
     ];
+  }
+  if (isSoqlHeaded(stripNested(current))) {
+    const hugged = hugLeadingQuery("return ", exprDoc);
+    if (hugged !== undefined) {
+      return [hugged, ";"];
+    }
   }
   return ["return ", exprDoc, ";"];
 }
@@ -350,30 +362,303 @@ function printBinaryishExpression(
 function handleAssignmentExpression(
   path: AstPath<Enriched<jorje.AssignmentExpr>>,
   print: PrintFn,
+  options: ApexParserOptions,
 ): Doc {
-  const node = path.node;
-  const docs: Doc[] = [];
+  return printAssignment(
+    path,
+    options,
+    path.call(print, "left"),
+    [" ", path.call(print, "op")],
+    path.node.right,
+    () => path.call(print, "right"),
+  );
+}
 
-  const leftDoc: Doc = path.call(print, "left");
-  const operationDoc: Doc = path.call(print, "op");
-  const rightDoc: Doc = path.call(print, "right");
-  docs.push(leftDoc);
-  docs.push(" ");
-  docs.push(operationDoc);
+const QUERY_LABEL = "apex-query";
 
-  const rightDocComments = asEnriched(node.right).comments;
-  const rightDocHasLeadingComments =
-    Array.isArray(rightDocComments) &&
-    rightDocComments.some((comment) => comment.leading);
-
-  if (isBinaryish(node.right) || rightDocHasLeadingComments) {
-    docs.push(line);
-    docs.push(rightDoc);
-    return groupIndentConcat(docs);
+/**
+ * Copy `doc` with its leading SOQL/SOSL query group broken, or return
+ * undefined if it doesn't start with one.
+ */
+function breakLeadingQuery(doc: Doc): Doc | undefined {
+  if (typeof doc === "string") {
+    return undefined;
   }
-  docs.push(" ");
-  docs.push(rightDoc);
-  return groupConcat(docs);
+  if (Array.isArray(doc)) {
+    for (let i = 0; i < doc.length; i += 1) {
+      const part = doc[i] as Doc;
+      if (part === "" || (Array.isArray(part) && part.length === 0)) {
+        continue;
+      }
+      const broken = breakLeadingQuery(part);
+      if (broken === undefined) {
+        return undefined;
+      }
+      const copy = [...doc];
+      copy[i] = broken;
+      return copy;
+    }
+    return undefined;
+  }
+  switch (doc.type) {
+    case "label": {
+      if (doc.label === QUERY_LABEL && typeof doc.contents === "object") {
+        return { ...doc, contents: { ...doc.contents, break: true } as Doc };
+      }
+      const broken = breakLeadingQuery(doc.contents);
+      return broken === undefined ? undefined : { ...doc, contents: broken };
+    }
+    case "group": {
+      // A conditional group's states would go out of step with its contents.
+      if (doc.expandedStates) {
+        return undefined;
+      }
+      const broken = breakLeadingQuery(doc.contents);
+      return broken === undefined ? undefined : { ...doc, contents: broken };
+    }
+    case "indent":
+    case "align": {
+      const broken = breakLeadingQuery(doc.contents);
+      return broken === undefined ? undefined : { ...doc, contents: broken };
+    }
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * Apex-specific: print `prefix` followed by a SOQL/SOSL-headed value on one
+ * line if it fits, and otherwise with the query hugged and broken open, e.g.
+ * `Boolean b = [\n  SELECT ...\n].size() > 0;` (see the ADR).
+ */
+function hugLeadingQuery(prefix: Doc, valueDoc: Doc): Doc | undefined {
+  const broken = breakLeadingQuery(valueDoc);
+  if (broken === undefined) {
+    return undefined;
+  }
+  // A conditional group stops breaks propagating, so pass them on.
+  return [
+    willBreak(valueDoc) ? breakParent : "",
+    conditionalGroup([
+      [prefix, valueDoc],
+      [prefix, broken],
+    ]),
+  ];
+}
+
+// ===== Assignments (port of Prettier's assignment.js) =====
+
+type AssignmentLayout =
+  | "only-left"
+  | "chain"
+  | "chain-tail"
+  | "break-after-operator"
+  | "never-break-after-operator"
+  | "fluid";
+
+function isPoorlyBreakableMemberOrCallChain(
+  node: { "@class": string },
+  options: ApexParserOptions,
+  deep = false,
+): boolean {
+  const concrete = asConcrete(node as jorje.Expr);
+  switch (concrete["@class"]) {
+    case APEX_TYPES.METHOD_CALL_EXPRESSION: {
+      if (isMemberChainNode(concrete)) {
+        return false;
+      }
+      const args = concrete.inputParameters;
+      const isPoorlyBreakableCall =
+        args.length === 0 ||
+        (args.length === 1 &&
+          isLoneShortArgument(
+            args[0] as jorje.Expr,
+            options.printWidth,
+            options.originalText,
+          ));
+      if (!isPoorlyBreakableCall) {
+        return false;
+      }
+      return concrete.dottedExpr.value === undefined
+        ? true
+        : isPoorlyBreakableMemberOrCallChain(
+            concrete.dottedExpr.value,
+            options,
+            true,
+          );
+    }
+    case APEX_TYPES.VARIABLE_EXPRESSION:
+      if (concrete.dottedExpr.value !== undefined) {
+        return isPoorlyBreakableMemberOrCallChain(
+          concrete.dottedExpr.value,
+          options,
+          true,
+        );
+      }
+      // `a.b` is a member access on an identifier; a lone `a` only counts as
+      // the root of a chain we came through.
+      return concrete.names.length > 1 || deep;
+    case APEX_TYPES.ARRAY_EXPRESSION:
+      return isPoorlyBreakableMemberOrCallChain(concrete.expr, options, true);
+    case APEX_TYPES.THIS_VARIABLE_EXPRESSION:
+    case APEX_TYPES.SUPER_VARIABLE_EXPRESSION:
+      return deep;
+    default:
+      return false;
+  }
+}
+
+function shouldBreakAfterOperator(
+  rightNode: { "@class": string },
+  options: ApexParserOptions,
+  hasShortKey: boolean,
+): boolean {
+  const node = stripNested(rightNode);
+  // Apex-specific: SOQL/SOSL-headed right sides hug `[` (see the ADR).
+  if (isSoqlHeaded(node)) {
+    return false;
+  }
+  if (isBinaryish(node) && !shouldInlineLogicalExpression(node)) {
+    return true;
+  }
+  if (node["@class"] === APEX_TYPES.TERNARY_EXPRESSION) {
+    const condition = stripNested((node as jorje.TernaryExpr).condition);
+    return isBinaryish(condition) && !shouldInlineLogicalExpression(condition);
+  }
+  if (hasShortKey) {
+    return false;
+  }
+  let current = node;
+  while (current["@class"] === APEX_TYPES.PREFIX_EXPRESSION) {
+    current = (current as jorje.PrefixExpr).expr;
+  }
+  return (
+    isStringLiteral(current) ||
+    isPoorlyBreakableMemberOrCallChain(current, options)
+  );
+}
+
+/** The text of a doc made only of strings, or undefined. */
+function getDocText(doc: Doc): string | undefined {
+  if (typeof doc === "string") {
+    return doc;
+  }
+  if (Array.isArray(doc)) {
+    let text = "";
+    for (const part of doc) {
+      const partText = getDocText(part);
+      if (partText === undefined) {
+        return undefined;
+      }
+      text += partText;
+    }
+    return text;
+  }
+  return undefined;
+}
+
+function isShortKey(keyDoc: Doc, options: ApexParserOptions): boolean {
+  const text = getDocText(keyDoc);
+  // With a short key, breaking after `=` moves the value left by fewer than
+  // 3 columns, which isn't worth a line.
+  return text !== undefined && text.length < options.tabWidth + 3;
+}
+
+function chooseAssignmentLayout(
+  path: AstPath,
+  leftDoc: Doc,
+  rightNode: { "@class": string } | undefined,
+  options: ApexParserOptions,
+): AssignmentLayout {
+  if (rightNode === undefined) {
+    return "only-left";
+  }
+  const node = path.node as EnrichedApexNode;
+  const isTail = rightNode["@class"] !== APEX_TYPES.ASSIGNMENT_EXPRESSION;
+  if (node["@class"] === APEX_TYPES.ASSIGNMENT_EXPRESSION) {
+    const enclosing = getEnclosing(path);
+    const parentClass = enclosing.parent?.["@class"];
+    if (
+      parentClass === APEX_TYPES.ASSIGNMENT_EXPRESSION ||
+      parentClass === APEX_TYPES.VARIABLE_DECLARATION
+    ) {
+      const grandparentClass = getEnclosing(path, true, enclosing.depth)
+        .parent?.["@class"];
+      if (
+        !isTail ||
+        (grandparentClass !== APEX_TYPES.EXPRESSION_STATEMENT &&
+          grandparentClass !== APEX_TYPES.VARIABLE_DECLARATIONS)
+      ) {
+        return isTail ? "chain-tail" : "chain";
+      }
+    }
+  }
+  const isHeadOfLongChain =
+    !isTail &&
+    (rightNode as jorje.AssignmentExpr).right["@class"] ===
+      APEX_TYPES.ASSIGNMENT_EXPRESSION;
+  if (isHeadOfLongChain || hasLeadingOwnLineComment(rightNode)) {
+    return "break-after-operator";
+  }
+  const hasShortKey =
+    (node["@class"] === APEX_TYPES.NAME_VALUE_PARAMETER ||
+      node["@class"] === APEX_TYPES.MAP_LITERAL_KEY_VALUE) &&
+    isShortKey(leftDoc, options);
+  if (shouldBreakAfterOperator(rightNode, options, hasShortKey)) {
+    return "break-after-operator";
+  }
+  if (
+    !canBreak(leftDoc) &&
+    (hasShortKey || isBooleanLiteral(rightNode) || isNumericLiteral(rightNode))
+  ) {
+    return "never-break-after-operator";
+  }
+  return "fluid";
+}
+
+/**
+ * Port of Prettier's `printAssignment`, shared by assignment expressions,
+ * variable declarations, name-value pairs and map literal entries.
+ * @param operator the operator with its leading space, e.g. ` =`.
+ */
+function printAssignment(
+  path: AstPath,
+  options: ApexParserOptions,
+  leftDoc: Doc,
+  operator: Doc,
+  rightNode: { "@class": string } | undefined,
+  printRight: () => Doc,
+): Doc {
+  const layout = chooseAssignmentLayout(path, leftDoc, rightNode, options);
+  const rightDoc: Doc = rightNode ? printRight() : "";
+  if (layout === "fluid" && rightNode && isSoqlHeaded(stripNested(rightNode))) {
+    const hugged = hugLeadingQuery([group(leftDoc), operator, " "], rightDoc);
+    if (hugged !== undefined) {
+      return hugged;
+    }
+  }
+  switch (layout) {
+    case "break-after-operator":
+      return group([group(leftDoc), operator, group(indent([line, rightDoc]))]);
+    case "never-break-after-operator":
+      return group([group(leftDoc), operator, " ", rightDoc]);
+    case "fluid": {
+      const groupId = Symbol("assignment");
+      return group([
+        group(leftDoc),
+        operator,
+        group(indent(line), { id: groupId }),
+        lineSuffixBoundary,
+        indentIfBreak(rightDoc, { groupId }),
+      ]);
+    }
+    case "chain":
+      return [group(leftDoc), operator, line, rightDoc];
+    case "chain-tail":
+      return [group(leftDoc), operator, indent([line, rightDoc])];
+    case "only-left":
+      return leftDoc;
+  }
 }
 
 // ===== Call arguments (port of Prettier's call-arguments.js) =====
@@ -708,6 +993,17 @@ function analyzeChain(
 /** Whether a call's callee is a member access (`x.foo()`, not `foo()`). */
 function hasMemberCallee(elements: ChainElement[]): boolean {
   return elements.length > 2;
+}
+
+/** Whether `node` would print as a (labeled) member chain. */
+function isMemberChainNode(node: { "@class": string }): boolean {
+  if (node["@class"] !== APEX_TYPES.METHOD_CALL_EXPRESSION) {
+    return false;
+  }
+  const elements = linearizeChain(node as ChainNode, false);
+  return (
+    hasMemberCallee(elements) && analyzeChain(elements, false, 2).isMemberChain
+  );
 }
 
 function printElements(elements: ChainElement[]): Doc[] {
@@ -1842,12 +2138,13 @@ function handleVariableDeclarations(
   parts.push(" ");
   // Variable declarations
   const declarationDocs: Doc[] = path.map(print, "decls");
-  if (declarationDocs.length > 1) {
-    parts.push(indentConcat([join([",", line], declarationDocs)]));
-    parts.push(";");
-  } else if (declarationDocs.length === 1 && declarationDocs[0] !== undefined) {
-    parts.push([declarationDocs[0], ";"]);
-  }
+  const hasValue = path.node.decls.some(
+    (decl) => decl.assignment.value !== undefined,
+  );
+  const [first, ...rest] = declarationDocs;
+  parts.push(first ?? "");
+  parts.push(indent(rest.map((doc) => [",", hasValue ? hardline : line, doc])));
+  parts.push(";");
   return groupConcat(parts);
 }
 
@@ -2004,37 +2301,17 @@ function handleApexExpression(
 function handleVariableDeclaration(
   path: AstPath<Enriched<jorje.VariableDecl>>,
   print: PrintFn,
+  options: ApexParserOptions,
 ): Doc {
-  const node = path.node;
-  const parts: Doc[] = [];
-  let resultDoc: Doc;
-
-  parts.push(path.call(print, "name"));
-  const assignmentDocs: Doc = path.call(print, "assignment", "value");
-  const assignmentComments = asEnriched(node.assignment.value)?.comments;
-  const assignmentHasLeadingComment =
-    Array.isArray(assignmentComments) &&
-    assignmentComments.some((comment) => comment.leading);
-
-  if (
-    assignmentDocs &&
-    (isBinaryish(node.assignment.value) || assignmentHasLeadingComment)
-  ) {
-    parts.push(" ");
-    parts.push("=");
-    parts.push(line);
-    parts.push(assignmentDocs);
-    resultDoc = groupIndentConcat(parts);
-  } else if (assignmentDocs) {
-    parts.push(" ");
-    parts.push("=");
-    parts.push(" ");
-    parts.push(assignmentDocs);
-    resultDoc = groupConcat(parts);
-  } else {
-    resultDoc = groupConcat(parts);
-  }
-  return resultDoc;
+  const value = path.node.assignment.value;
+  return printAssignment(
+    path,
+    options,
+    path.call(print, "name"),
+    " =",
+    value,
+    () => path.call(print, "assignment", "value"),
+  );
 }
 
 function handleNewStandard(
@@ -2065,22 +2342,16 @@ function handleNewKeyValue(
 function handleNameValueParameter(
   path: AstPath<Enriched<jorje.NameValueParameter>>,
   print: PrintFn,
+  options: ApexParserOptions,
 ): Doc {
-  const node = path.node;
-
-  const parts: Doc[] = [];
-  parts.push(path.call(print, "name"));
-  parts.push(" ");
-  parts.push("=");
-  parts.push(" ");
-  if (isBinaryish(node.value)) {
-    // Binaryish expressions require their parents to the indentation level,
-    // instead of setting it themselves like other expressions.
-    parts.push(group(indent(path.call(print, "value"))));
-  } else {
-    parts.push(path.call(print, "value"));
-  }
-  return parts;
+  return printAssignment(
+    path,
+    options,
+    path.call(print, "name"),
+    " =",
+    path.node.value,
+    () => path.call(print, "value"),
+  );
 }
 
 function handleThisMethodCallExpression(
@@ -2249,14 +2520,16 @@ function handleNewMapLiteral(
 function handleMapLiteralKeyValue(
   path: AstPath<Enriched<jorje.MapLiteralKeyValue>>,
   print: PrintFn,
+  options: ApexParserOptions,
 ): Doc {
-  const parts: Doc[] = [];
-  parts.push(path.call(print, "key"));
-  parts.push(" ");
-  parts.push("=>");
-  parts.push(" ");
-  parts.push(path.call(print, "value"));
-  return parts;
+  return printAssignment(
+    path,
+    options,
+    path.call(print, "key"),
+    " =>",
+    path.node.value,
+    () => path.call(print, "value"),
+  );
 }
 
 function handleNewListLiteral(
@@ -2521,7 +2794,7 @@ function handleSoslExpression(
   parts.push(path.call(print, "search"));
   parts.push(dedent(softline));
   parts.push("]");
-  return groupIndentConcat(parts);
+  return label(QUERY_LABEL, groupIndentConcat(parts));
 }
 
 function handleFindClause(
@@ -2736,7 +3009,7 @@ function handleSoqlExpression(
   parts.push(path.call(print, "query"));
   parts.push(dedent(softline));
   parts.push("]");
-  return groupIndentConcat(parts);
+  return label(QUERY_LABEL, groupIndentConcat(parts));
 }
 
 function handleSelectInnerQuery(

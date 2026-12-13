@@ -34,9 +34,8 @@ public class MemberChain {
       .indexOf(this.landingPageLink);
 
     // prettier: tests/format/js/method-chain/bracket_0-1.js (C5 member access then chain)
-    Object thingamabobMetaAlias = path.scope.getProgramParent().path.get(
-      'body'
-    )[0].node;
+    Object thingamabobMetaAlias =
+      path.scope.getProgramParent().path.get('body')[0].node;
 
     // prettier: tests/format/js/method-chain/this.js (C6 this head)
     List<Object> sel = this.connections.concat(
@@ -124,6 +123,7 @@ public class MemberChain {
     ).start();
 
     // issue #1762
-    ACCT_IndividualAccounts_TDTM.defaultRecTypeId = UTIL_Describe_API.getAdminAccRecTypeID();
+    ACCT_IndividualAccounts_TDTM.defaultRecTypeId =
+      UTIL_Describe_API.getAdminAccRecTypeID();
   }
 }

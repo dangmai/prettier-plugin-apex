@@ -25,9 +25,11 @@ class EmptyLine {
   void variableDeclarations() {
     Integer a = 1;
 
-    Integer b = 1 + 1, c = 2 + 2;
+    Integer b = 1 + 1,
+      c = 2 + 2;
 
-    Integer d = 1, e = 2;
+    Integer d = 1,
+      e = 2;
 
     Integer a;
 
@@ -44,7 +46,9 @@ class EmptyLine {
     y = 2;
     z = 3;
 
-    Integer i = 1, k = 2, l = 1;
+    Integer i = 1,
+      k = 2,
+      l = 1;
 
     Integer f = 1;
   }

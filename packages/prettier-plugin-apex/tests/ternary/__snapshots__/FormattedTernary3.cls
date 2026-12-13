@@ -34,22 +34,23 @@ class Ternary {
 					variableFour
 			  );
 
-		List<String> a = (veryLongVariableNameThatWillSurelyBreak == 'Yes'
-			? new List<String>{
-					'First One',
-					'Second One',
-					'Third One',
-					'Fourth One',
-					'Fifth One'
-			  }
-			: new List<String>{
-					'First One',
-					'Second One',
-					'Third One',
-					'Fourth One',
-					'Fifth One',
-					'Sixth One'
-			  });
+		List<String> a =
+			(veryLongVariableNameThatWillSurelyBreak == 'Yes'
+				? new List<String>{
+						'First One',
+						'Second One',
+						'Third One',
+						'Fourth One',
+						'Fifth One'
+				  }
+				: new List<String>{
+						'First One',
+						'Second One',
+						'Third One',
+						'Fourth One',
+						'Fifth One',
+						'Sixth One'
+				  });
 	}
 
 	void ternaryWithSoql() {

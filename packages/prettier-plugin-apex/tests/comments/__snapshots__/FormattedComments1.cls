@@ -267,7 +267,8 @@ class Comments {
   }
 
   void beforeComma() {
-    Integer a = 1 /* comment */, b = 2;
+    Integer a = 1 /* comment */,
+      b = 2;
   }
 
   void beforeSemicolon() {

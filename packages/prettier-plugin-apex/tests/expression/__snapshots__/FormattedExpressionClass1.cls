@@ -124,20 +124,23 @@ class Conditional extends Object {
 
     Id b = (Id) a;
     Schema.SObjectType sobjectType = ((Id) a).getSObjectType();
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = (VeryLongOuterClassName.VeryLongInnerClassName) JSON.deserialize(
-      anotherVariableName.Very_Long_Property_Meber__c,
-      VeryLongOuterClassName.VeryLongInnerClassName.class
-    );
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = (VeryLongOuterClassName.VeryLongInnerClassName) JSON.deserialize(
-      anotherVariableName.Very_Long_Property_Meber__c,
-      VeryLongOuterClassName.VeryLongInnerClassName.class
-    );
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      (VeryLongOuterClassName.VeryLongInnerClassName) JSON.deserialize(
+        anotherVariableName.Very_Long_Property_Meber__c,
+        VeryLongOuterClassName.VeryLongInnerClassName.class
+      );
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      (VeryLongOuterClassName.VeryLongInnerClassName) JSON.deserialize(
+        anotherVariableName.Very_Long_Property_Meber__c,
+        VeryLongOuterClassName.VeryLongInnerClassName.class
+      );
   }
 
   void instanceOfExpression() {
     SObject o;
     Boolean b = o instanceof Account;
-    Boolean b = veryLongVariableNameThatWillForSureOneHundredPercentBreak.getMethod().getSObject() instanceof Account;
+    Boolean b =
+      veryLongVariableNameThatWillForSureOneHundredPercentBreak.getMethod().getSObject() instanceof Account;
   }
 
   void booleanExpression() {
@@ -194,18 +197,17 @@ class Conditional extends Object {
       anotherRecord.get(
         'Another Super Duper Long String That Will Break For Sure And Make This Line Go Very Long'
       ).get('Yet Another Variable To Help Breaking');
-    Boolean hasFoo =
-      [
-        SELECT Boolean__c
-        FROM Saaaa__c
+    Boolean hasFoo = [
+      SELECT Boolean__c
+      FROM Saaaa__c
+      WHERE Acc__c = :accntId
+    ].Boolean__c &&
+      ([
+        SELECT Id, Name, Boolean__c
+        FROM Saaaaasdasdasddsasdasdd__c
         WHERE Acc__c = :accntId
-      ].Boolean__c &&
-        ([
-          SELECT Id, Name, Boolean__c
-          FROM Saaaaasdasdasddsasdasdd__c
-          WHERE Acc__c = :accntId
-        ].size() >
-          [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size());
+      ].size() >
+        [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size());
     Boolean hasFoo =
       ([
         SELECT Boolean__c
@@ -265,36 +267,48 @@ class Conditional extends Object {
       (anExtremelyVeryLongVariable > anotherVeryLongVariable) ==
       (anExtremelyVeryLongVariable < anotherVeryLongVariable);
 
-    Boolean b =
-      [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ].Id != null;
-    Boolean b =
-      [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ][0].Id != null;
+    Boolean b = [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ].Id != null;
+    Boolean b = [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ][0].Id != null;
 
-    Boolean hasFoo =
-      [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() > 0;
+    Boolean hasFoo = [
+      SELECT Id
+      FROM Saaaaa__c
+      WHERE Acc__c = :accntId
+    ].size() > 0;
     Boolean hasFoo =
       aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaasssssssssssssssaasssaaaaaa >
       0;
-    Boolean hasFoo =
-      [SELECT Id FROM Saaaaaaaaaaaa__c WHERE Acc__c = :accntId] > 0;
-    Boolean hasFoo =
-      [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() >
-        sijdjosdijosadjsoajdsaoid.sdhuewidhjwieojfoewjfioejwfojsajdosjaikdisaojosajid();
+    Boolean hasFoo = [
+      SELECT Id
+      FROM Saaaaaaaaaaaa__c
+      WHERE Acc__c = :accntId
+    ] > 0;
+    Boolean hasFoo = [
+      SELECT Id
+      FROM Saaaaa__c
+      WHERE Acc__c = :accntId
+    ].size() >
+      sijdjosdijosadjsoajdsaoid.sdhuewidhjwieojfoewjfioejwfojsajdosjaikdisaojosajid();
 
-    Boolean hasFoo =
-      [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() >
-        [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size()[0];
-    Boolean hasFoo =
-      [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() >
-        [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId];
+    Boolean hasFoo = [
+      SELECT Id
+      FROM Saaaaa__c
+      WHERE Acc__c = :accntId
+    ].size() >
+      [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size()[0];
+    Boolean hasFoo = [
+      SELECT Id
+      FROM Saaaaa__c
+      WHERE Acc__c = :accntId
+    ].size() > [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId];
   }
 
   void triggerVariableExpr_inOtherSuite() {
@@ -331,44 +345,53 @@ class Conditional extends Object {
 
     b = a[0];
     b = a[a[0]];
-    b = a[
+    b =
       a[
+        a[
+          veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
+        ]
+      ];
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      controller.systemStatusOptions[0];
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      controller.propertyMember.systemStatusOptions[
+        veryLongVariableThatWillBreakForSureWithoutAnyOtherElementAffectingIt
+      ];
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      controller.propertyMember.systemStatusOptions[
+        a[
+          a[
+            veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
+          ]
+        ]
+      ];
+    b =
+      a.b.c[
         veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
-      ]
-    ];
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = controller.systemStatusOptions[0];
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = controller.propertyMember.systemStatusOptions[
-      veryLongVariableThatWillBreakForSureWithoutAnyOtherElementAffectingIt
-    ];
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = controller
-      .propertyMember.systemStatusOptions[
-      a[
-        a[
-          veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
-        ]
-      ]
-    ];
-    b = a.b.c[
-      veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
-    ];
+      ];
 
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = controller.systemStatusOptions()[0];
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = controller.propertyMember.systemStatusOptions()[
-      veryLongVariableThatWillBreakForSureWithoutAnyOtherElementAffectingIt
-    ];
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = controller.propertyMember.systemStatusOptions()[
-      a[
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      controller.systemStatusOptions()[0];
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      controller.propertyMember.systemStatusOptions()[
+        veryLongVariableThatWillBreakForSureWithoutAnyOtherElementAffectingIt
+      ];
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      controller.propertyMember.systemStatusOptions()[
         a[
-          veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
+          a[
+            veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
+          ]
         ]
-      ]
-    ];
-    b = a.b.c()[
-      veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
-    ];
+      ];
+    b =
+      a.b.c()[
+        veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
+      ];
 
     b = 'String Literal'[0];
-    b = 'Very Long String Literal That Will Break The Line For Sure Without Help From Any Other Element'[0];
+    b =
+      'Very Long String Literal That Will Break The Line For Sure Without Help From Any Other Element'[0];
 
     String longResult = o[0].callMethod('first param');
     String longResult = o[0].callMethod(
@@ -377,9 +400,10 @@ class Conditional extends Object {
       'third param',
       'fourth param'
     );
-    String longResult = o[
-      veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
-    ].callMethod('first param');
+    String longResult =
+      o[
+        veryLongNumberThatMayExceedsTheLongestLineOwnItsOwnWithoutAnythingElseInTheWay
+      ].callMethod('first param');
     String longResult = o[0]
       .callMethod('first param')
       .callAnotherMethod()
@@ -390,10 +414,14 @@ class Conditional extends Object {
     Integer a = 1;
     Integer b = 2;
     Integer c = a + b;
-    longVariableName.Very_Long_SObject_Field_Name__c = longVariableName.Another_Very_Long_SObject_Field_Name__c;
-    longVariableName.Very_Long_SObject_Field_Name__c = longVariableName.getSObjectFields().Another_Very_Long_SObject_Field_Name__c;
-    longVariableName.veryLongVariableNameThatShouldNotBeBroken = veryLongVariableName.handleSomeMethod();
-    longVariableName.veryLongVariableNameThatShouldNotBeBroken.anotherSubVariable = veryLongVariableName.handleSomeMethod();
+    longVariableName.Very_Long_SObject_Field_Name__c =
+      longVariableName.Another_Very_Long_SObject_Field_Name__c;
+    longVariableName.Very_Long_SObject_Field_Name__c =
+      longVariableName.getSObjectFields().Another_Very_Long_SObject_Field_Name__c;
+    longVariableName.veryLongVariableNameThatShouldNotBeBroken =
+      veryLongVariableName.handleSomeMethod();
+    longVariableName.veryLongVariableNameThatShouldNotBeBroken.anotherSubVariable =
+      veryLongVariableName.handleSomeMethod();
   }
 
   void methodCallExpression() {
@@ -467,13 +495,12 @@ class Conditional extends Object {
     // The second one gets formatted similarly to the issue #69, however, it
     // is not a bug because the only way it gets formatted that way is if the
     // user adds the newlines themselves.
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = anotherVariable.veryLongPropertyMember.get(
-      accountId
-    );
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = anotherVariable.veryLongPropertyMember.get(
-      accountId
-    );
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = controller.systemStatusOptions[0].getValue();
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      anotherVariable.veryLongPropertyMember.get(accountId);
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      anotherVariable.veryLongPropertyMember.get(accountId);
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      controller.systemStatusOptions[0].getValue();
     variableName.propertyName.add(
       new InnerClass(
         objectBuilder
@@ -483,9 +510,8 @@ class Conditional extends Object {
           .callYetAnotherYetAnotherMethod(Date.today())
       )
     );
-    variableName.propertyMember.get(
-      'Name'
-    ).status = variableName.propertyOptions[0].getValue();
+    variableName.propertyMember.get('Name').status =
+      variableName.propertyOptions[0].getValue();
     a = b.c().d(
       'first param',
       'second param',
@@ -494,18 +520,21 @@ class Conditional extends Object {
       'fifthParam',
       'sixthParam'
     );
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = superDuperLongVariableNameThatWillBreakForSure.deserialize(
-      anotherVariableName.Very_Long_Property_Member__c,
-      VeryLongOuterClassName.VeryLongInnerClassName.class
-    );
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = superDuperLongVariableNameThatWillBreakForSure.deserialize(
-      anotherVariableName.Very_Long_Property_Member__c,
-      VeryLongOuterClassName.VeryLongInnerClassName.class
-    );
-    VeryLongOuterClassName.VeryLongInnerClassName variableName = superDuperLongVariableNameThatIsAMethodThatWillBreakForSure(
-      anotherVariableName.Very_Long_Property_Member__c,
-      VeryLongOuterClassName.VeryLongInnerClassName.class
-    );
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      superDuperLongVariableNameThatWillBreakForSure.deserialize(
+        anotherVariableName.Very_Long_Property_Member__c,
+        VeryLongOuterClassName.VeryLongInnerClassName.class
+      );
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      superDuperLongVariableNameThatWillBreakForSure.deserialize(
+        anotherVariableName.Very_Long_Property_Member__c,
+        VeryLongOuterClassName.VeryLongInnerClassName.class
+      );
+    VeryLongOuterClassName.VeryLongInnerClassName variableName =
+      superDuperLongVariableNameThatIsAMethodThatWillBreakForSure(
+        anotherVariableName.Very_Long_Property_Member__c,
+        VeryLongOuterClassName.VeryLongInnerClassName.class
+      );
 
     VeryLongOuterClassName.VeryLongInnerClassName variableName = [
       SELECT Id
@@ -546,26 +575,23 @@ class Conditional extends Object {
       .size()
       .size()
       .size();
-    Boolean b =
-      [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ].size() > 0;
-    Boolean b =
-      [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ][0].size() > 0;
-    Boolean b =
-      [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ][
-        superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
-      ].size() > 0;
+    Boolean b = [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ].size() > 0;
+    Boolean b = [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ][0].size() > 0;
+    Boolean b = [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ][
+      superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+    ].size() > 0;
 
     System.debug(
       [
@@ -590,26 +616,23 @@ class Conditional extends Object {
       .size()
       .size()
       .size();
-    b =
-      [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ].size() > 0;
-    b =
-      [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ][0].size() > 0;
-    b =
-      [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ][
-        superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
-      ].size() > 0;
+    b = [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ].size() > 0;
+    b = [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ][0].size() > 0;
+    b = [
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ][
+      superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+    ].size() > 0;
 
     [
       SELECT Id
@@ -659,26 +682,23 @@ class Conditional extends Object {
       .size()
       .size()
       .size();
-    Boolean b =
-      [
-        FIND
-          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
-        IN ALL FIELDS
-      ].size() > 0;
-    Boolean b =
-      [
-        FIND
-          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
-        IN ALL FIELDS
-      ][0].size() > 0;
-    Boolean b =
-      [
-        FIND
-          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
-        IN ALL FIELDS
-      ][
-        superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
-      ].size() > 0;
+    Boolean b = [
+      FIND
+        'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+      IN ALL FIELDS
+    ].size() > 0;
+    Boolean b = [
+      FIND
+        'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+      IN ALL FIELDS
+    ][0].size() > 0;
+    Boolean b = [
+      FIND
+        'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+      IN ALL FIELDS
+    ][
+      superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+    ].size() > 0;
 
     b = [
       FIND
@@ -695,26 +715,23 @@ class Conditional extends Object {
       .size()
       .size()
       .size();
-    b =
-      [
-        FIND
-          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
-        IN ALL FIELDS
-      ].size() > 0;
-    b =
-      [
-        FIND
-          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
-        IN ALL FIELDS
-      ][0].size() > 0;
-    b =
-      [
-        FIND
-          'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
-        IN ALL FIELDS
-      ][
-        superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
-      ].size() > 0;
+    b = [
+      FIND
+        'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+      IN ALL FIELDS
+    ].size() > 0;
+    b = [
+      FIND
+        'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+      IN ALL FIELDS
+    ][0].size() > 0;
+    b = [
+      FIND
+        'Super Long Name That Will Break On Its Own For Sure One Hundred Thousand Percent'
+      IN ALL FIELDS
+    ][
+      superDuperLongVariableNameThatIsAMethodThatWillBreakForSureWithoutAnyMoreHelpOrAssistanceToMakeItLookEvenLonger
+    ].size() > 0;
 
     [
       FIND
@@ -765,7 +782,8 @@ class Conditional extends Object {
     String longResult = super.callMethod('first param')
       .callAnotherMethod()
       .getStringResult();
-    String longResult = super.longPropertyName.anotherLongPropertyName.yetAnotherLongPropertyName;
+    String longResult =
+      super.longPropertyName.anotherLongPropertyName.yetAnotherLongPropertyName;
     String longResult = super.longPropertyName.callMethod('first param')
       .callAnotherMethod()
       .getStringResult();
@@ -773,16 +791,18 @@ class Conditional extends Object {
 
   void thisVariableExpression() {
     this.a = 'Hello World';
-    this.veryLongVariableNameThatShouldNotBeBroken = veryLongVariableName.handleSomeMethod();
-    this.veryLongVariableNameThatShouldNotBeBroken.anotherSubVariable = veryLongVariableName.handleSomeMethod();
+    this.veryLongVariableNameThatShouldNotBeBroken =
+      veryLongVariableName.handleSomeMethod();
+    this.veryLongVariableNameThatShouldNotBeBroken.anotherSubVariable =
+      veryLongVariableName.handleSomeMethod();
     System.debug(this.a + this.b);
   }
 
   void longStaticMethodCallChainExpression() {
-    Map<String, Schema.RecordTypeInfo> accRTs = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName();
-    Blob yetAnotherVeryLongVariableThatWillSurelyBreakTheLineOnItsOwn = Blob.valueOf(
-      ''
-    ).size();
+    Map<String, Schema.RecordTypeInfo> accRTs =
+      Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName();
+    Blob yetAnotherVeryLongVariableThatWillSurelyBreakTheLineOnItsOwn =
+      Blob.valueOf('').size();
   }
 
   void classRefExpression() {
@@ -803,8 +823,10 @@ class Conditional extends Object {
   void dottedExprMethod() {
     a.Field__c = null;
     a.Field__c = null;
-    longVariableName.Very_Long_SObject_Field_Name__c = longVariableName.Another_Very_Long_SObject_Field_Name__c;
-    longVariableName.Very_Long_SObject_Field_Name__c = longVariableName.Another_Very_Long_SObject_Field_Name__c;
+    longVariableName.Very_Long_SObject_Field_Name__c =
+      longVariableName.Another_Very_Long_SObject_Field_Name__c;
+    longVariableName.Very_Long_SObject_Field_Name__c =
+      longVariableName.Another_Very_Long_SObject_Field_Name__c;
     CustomObject__c customObject = generator.objectBuilder.setExternalId(
       account.personContactId
     ).getInstance();

@@ -27,9 +27,8 @@ public class NameValuePairs {
 
     // issue #1342 (case 1)
     REP_obj_casosProductos__c nuevoCasoProducto = new REP_obj_casosProductos__c(
-      /*Name = ESDIM_cls_metodosComunes.TEST,*/ REP_fld_product__c = equiposMaestro[
-        i
-      ].Id,
+      /*Name = ESDIM_cls_metodosComunes.TEST,*/ REP_fld_product__c =
+        equiposMaestro[i].Id,
       REP_fld_caso__c = lstCase[i].Id
     );
     insert nuevoCasoProducto;
@@ -49,11 +48,8 @@ public class NameValuePairs {
     );
     // apex-specific (short key, long binary value)
     Account acc = new Account(
-      Name = firstNamePrefixValue +
-        ' ' +
-        middleNameValue +
-        ' ' +
-        lastNameSuffixValue
+      Name =
+        firstNamePrefixValue + ' ' + middleNameValue + ' ' + lastNameSuffixValue
     );
     // apex-specific (short key, SOQL value)
     Contact c = new Contact(
@@ -70,11 +66,13 @@ public class NameValuePairs {
     // apex-specific (long key, long string value)
     Account acc = new Account(
       Name = 'Short',
-      Description = 'A very long description string that definitely does not fit on a single line'
+      Description =
+        'A very long description string that definitely does not fit on a single line'
     );
     // apex-specific (long key, short call chain value)
     Opportunity opp = new Opportunity(
-      Very_Long_Custom_Field_Name_For_Testing__c = someService.getDefaultValue(),
+      Very_Long_Custom_Field_Name_For_Testing__c =
+        someService.getDefaultValue(),
       StageName = 'Prospecting'
     );
     // apex-specific (long key, binary value)
@@ -84,7 +82,8 @@ public class NameValuePairs {
     );
     // apex-specific (long key, identifier value)
     Opportunity opp = new Opportunity(
-      Extremely_Long_Custom_Field_Name_That_Goes_On_And_On__c = anotherVeryLongVariableName
+      Extremely_Long_Custom_Field_Name_That_Goes_On_And_On__c =
+        anotherVeryLongVariableName
     );
     // apex-specific (long key, SOQL value that fits)
     Case c = new Case(
@@ -107,7 +106,8 @@ public class NameValuePairs {
     );
     // apex-specific (long key, string value too long for its own line)
     Case c = new Case(
-      Very_Long_Custom_Text_Field_Name__c = 'A very long string value that cannot fit on a single line even after breaking'
+      Very_Long_Custom_Text_Field_Name__c =
+        'A very long string value that cannot fit on a single line even after breaking'
     );
   }
 }

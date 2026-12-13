@@ -1,6 +1,7 @@
 class MultilineString {
   void basicPoem() {
-    String myPoem = '''
+    String myPoem =
+      '''
        Multiline strings are here, hooray!
        You can start using them today.
        Triple quote, then start a new line,
@@ -9,7 +10,8 @@ class MultilineString {
   }
 
   void closerOnOwnLine() {
-    String message = '''
+    String message =
+      '''
       Dear customer,
       Your order has shipped.
       Thank you for your business.
@@ -22,27 +24,30 @@ hello''';
   }
 
   void escapesAndEmbeddedQuotes() {
-    String withEscapes = '''
+    String withEscapes =
+      '''
       line one\nstill line one (literal backslash-n)
       tab\there
       backslash: \\
     ''';
-    String withEmbeddedQuotes = '''
+    String withEmbeddedQuotes =
+      '''
       It's a beautiful day
       She said ''hi'' and waved
     ''';
   }
 
   void stringTemplate() {
-    String message = '''
+    String message =
+      '''
       Hello ${firstName},
       Your order was dispatched on ${dispatchDate}
     '''.template(
-      new Map<String, Object>{
-        'firstName' => 'Paul',
-        'dispatchDate' => Date.today()
-      }
-    );
+        new Map<String, Object>{
+          'firstName' => 'Paul',
+          'dispatchDate' => Date.today()
+        }
+      );
   }
 
   void asMethodArgument() {

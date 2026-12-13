@@ -26,29 +26,32 @@ public class SoqlHugging {
 
   void binaryOperands() {
     // issue #573
-    Boolean hasFoo =
-      [
-        SELECT Id
-        FROM Something__c
-        WHERE Account__c = :accountId AND Name LIKE '%_FOO'
-      ].size() > 0;
+    Boolean hasFoo = [
+      SELECT Id
+      FROM Something__c
+      WHERE Account__c = :accountId AND Name LIKE '%_FOO'
+    ].size() > 0;
     // apex-specific (query fits, > 0)
     Boolean hasFoo = [SELECT Id FROM Something__c].size() > 0;
     // apex-specific (query fits, whole RHS fits on next line)
-    Boolean hasAnyAccountsForTheCurrentUser =
-      [SELECT Id FROM Account WHERE OwnerId = :userId].size() > 0;
+    Boolean hasAnyAccountsForTheCurrentUser = [
+      SELECT Id
+      FROM Account
+      WHERE OwnerId = :userId
+    ].size() > 0;
     // apex-specific (query breaks, && other operand)
-    Boolean isValid =
-      [
-        SELECT Id
-        FROM Something__c
-        WHERE Account__c = :accountId AND Name LIKE '%_FOO'
-      ].isEmpty() && otherCondition;
+    Boolean isValid = [
+      SELECT Id
+      FROM Something__c
+      WHERE Account__c = :accountId AND Name LIKE '%_FOO'
+    ].isEmpty() && otherCondition;
     // apex-specific (query fits, && other operand breaks)
-    Boolean isValid =
-      [SELECT Id FROM Something__c].isEmpty() &&
-        someOtherVeryLongConditionName &&
-        yetAnotherCondition;
+    Boolean isValid = [
+      SELECT Id
+      FROM Something__c
+    ].isEmpty() &&
+      someOtherVeryLongConditionName &&
+      yetAnotherCondition;
     // apex-specific (query as right operand)
     Boolean isValid =
       expectedRecordCount ==
@@ -249,12 +252,11 @@ public class SoqlHugging {
       RETURNING Account(Id, Name), Contact(Id, LastName)
     ];
     // apex-specific (SOSL with [0] and .size() > 0)
-    Boolean found =
-      [
-        FIND 'Super Long Search Term That Breaks'
-        IN ALL FIELDS
-        RETURNING Account(Id, Name)
-      ][0].size() > 0;
+    Boolean found = [
+      FIND 'Super Long Search Term That Breaks'
+      IN ALL FIELDS
+      RETURNING Account(Id, Name)
+    ][0].size() > 0;
     // apex-specific (SOSL as only argument)
     processResults([
       FIND 'Super Long Search Term That Breaks'
