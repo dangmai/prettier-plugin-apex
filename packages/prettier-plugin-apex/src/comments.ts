@@ -4,11 +4,11 @@ import * as prettier from "prettier";
 import type * as jorje from "../vendor/apex-ast-serializer/typings/jorje.d.js";
 import { ALLOW_DANGLING_COMMENTS, APEX_TYPES } from "./constants.js";
 import type { EnrichedApexNode } from "./jorje-nodes.js";
+import { isBinaryish } from "./layout.js";
 import {
   type AnnotatedComment,
   type GenericComment,
   isApexDocComment,
-  isBinaryish,
 } from "./util.js";
 
 const { join, lineSuffix, hardline } = prettier.doc.builders;
@@ -161,7 +161,9 @@ export function willPrintOwnComments(path: AstPath): boolean {
   return !node || !node["@class"] || node["@class"] === APEX_TYPES.ANNOTATION;
 }
 
-export function getTrailingComments(node: EnrichedApexNode): AnnotatedComment[] {
+export function getTrailingComments(
+  node: EnrichedApexNode,
+): AnnotatedComment[] {
   return (node.comments ?? []).filter((comment) => comment.trailing);
 }
 

@@ -25,10 +25,12 @@ public class SimpleMethod implements FirstSampleInterface, SecondSampleInterface
   private String sayHello(String action, String subject) {
     return action + ' ' + subject;
 
-    return 'a long string ' +
+    return (
+      'a long string ' +
       'from concatenating ' +
       'many other strings ' +
-      'together.';
+      'together.'
+    );
 
     return generator.objectBuilder
       .setExternalId(account.personContactId)

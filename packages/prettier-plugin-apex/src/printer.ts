@@ -32,17 +32,43 @@ import {
 } from "./jorje-nodes.js";
 import type { ApexParserOptions } from "./options.js";
 import {
+  type BinaryishNode,
+  type Enclosing,
+  getBinaryishKind,
+  getEnclosing,
+  getOperator,
+  hasComments,
+  hasTrailingLineComment,
+  isAssignmentLike,
+  isBinaryish,
+  isChainNode,
+  isInlineLogicalExpression,
+  isSoqlHeaded,
+  needsClarifyingParentheses,
+  shouldFlatten,
+  shouldInlineLogicalExpression,
+  stripNested,
+} from "./layout.js";
+import {
   type AnnotatedComment,
   assertNever,
   checkIfParentIsDottedExpression,
   getParentType,
-  getPrecedence,
-  isBinaryish,
 } from "./util.js";
 
 const docBuilders = prettier.doc.builders;
-const { align, join, hardline, line, softline, group, indent, dedent } =
-  docBuilders;
+const {
+  align,
+  dedent,
+  group,
+  hardline,
+  ifBreak,
+  indent,
+  indentIfBreak,
+  join,
+  line,
+  softline,
+} = docBuilders;
 
 type PrintFn = (path: AstPath) => Doc;
 
@@ -103,23 +129,48 @@ function escapeString(text: string): string {
   );
 }
 
+// ===== Return =====
+
 function handleReturnStatement(
   path: AstPath<Enriched<jorje.ReturnStmnt>>,
   print: PrintFn,
 ): Doc {
   const node = path.node;
-  const docs: Doc[] = [];
-  docs.push("return");
-  const childDocs: Doc = path.call(print, "expr", "value");
-  if (childDocs) {
-    docs.push(" ");
-    docs.push(childDocs);
+  const expr = node.expr.value;
+  if (expr === undefined) {
+    return ["return", ";"];
   }
-  docs.push(";");
-  if (node.expr.value && isBinaryish(node.expr.value)) {
-    return groupIndentConcat(docs);
+  // Like Prettier, a binary-ish return value that breaks gets parentheses
+  // for layout. Redundant source parentheses are dropped so they don't
+  // double up; the AST comparison ignores them (see massageAstNode).
+  let keys = ["expr", "value"];
+  let current: { "@class": string } = expr;
+  while (
+    current["@class"] === APEX_TYPES.NESTED_EXPRESSION &&
+    !hasComments(current) &&
+    isBinaryish(stripNested(current))
+  ) {
+    current = (current as jorje.NestedExpr).expr;
+    keys = [...keys, "expr"];
   }
-  return groupConcat(docs);
+  const exprDoc: Doc = (path.call as (fn: PrintFn, ...names: string[]) => Doc)(
+    print,
+    ...keys,
+  );
+  // SOQL/SOSL-headed values hug `[` instead (see the ADR).
+  if (isBinaryish(current) && !isSoqlHeaded(current)) {
+    return [
+      "return ",
+      group([
+        ifBreak("("),
+        indent([softline, exprDoc]),
+        softline,
+        ifBreak(")"),
+      ]),
+      ";",
+    ];
+  }
+  return ["return ", exprDoc, ";"];
 }
 
 function handleTriggerUsage(path: AstPath): Doc {
@@ -127,136 +178,169 @@ function handleTriggerUsage(path: AstPath): Doc {
   return TRIGGER_USAGE[node.$];
 }
 
-function getOperator(node: jorje.BinaryExpr | jorje.BooleanExpr): string {
-  if (node.op["@class"] === APEX_TYPES.BOOLEAN_OPERATOR) {
-    return BOOLEAN[node.op.$];
+// ===== Binary-ish expressions (port of Prettier's binaryish.js) =====
+
+/** Operand lists of binary-ish nodes flattened into their parent. */
+const binaryishParts = new WeakMap<object, Doc[]>();
+
+function isFlattenedChild(
+  node: BinaryishNode,
+  parent: EnrichedApexNode | null,
+  key: PropertyKey | null,
+): boolean {
+  return (
+    isBinaryish(parent) &&
+    key === "left" &&
+    shouldFlatten(getOperator(parent), getOperator(node))
+  );
+}
+
+/**
+ * The jorje-node depth of the top of the flattened chain this node belongs
+ * to (0 for the node itself), so every operand can share the top's context.
+ */
+function getBinaryishTopLevel(path: AstPath): number {
+  let level = 0;
+  let current = path.node as BinaryishNode;
+  while (true) {
+    const { parent, key, depth } = getEnclosing(path, false, level);
+    if (!isFlattenedChild(current, parent, key)) {
+      return level;
+    }
+    current = parent as unknown as BinaryishNode;
+    level = depth;
   }
-  return BINARY[node.op.$];
+}
+
+function isCallLike(node: { "@class": string } | null): boolean {
+  switch (node?.["@class"]) {
+    case APEX_TYPES.METHOD_CALL_EXPRESSION:
+    case APEX_TYPES.NEW_STANDARD:
+    case APEX_TYPES.NEW_KEY_VALUE:
+    case APEX_TYPES.THIS_METHOD_CALL_EXPRESSION:
+    case APEX_TYPES.SUPER_METHOD_CALL_EXPRESSION:
+    case APEX_TYPES.JAVA_METHOD_CALL_EXPRESSION:
+      return true;
+    default:
+      return false;
+  }
+}
+
+function isInsideParenthesisContext(enclosing: Enclosing): boolean {
+  const parentClass = enclosing.parent?.["@class"];
+  return (
+    (parentClass === APEX_TYPES.IF_BLOCK && enclosing.key === "expr") ||
+    ((parentClass === APEX_TYPES.WHILE_LOOP ||
+      parentClass === APEX_TYPES.DO_LOOP) &&
+      enclosing.key === "condition")
+  );
 }
 
 function handleBinaryishExpression(
-  path: AstPath<Enriched<jorje.BinaryExpr | jorje.BooleanExpr>>,
+  path: AstPath<Enriched<BinaryishNode>>,
+  print: PrintFn,
+): Doc {
+  const doc = printBinaryishExpression(path, print);
+  const { parent, key } = getEnclosing(path, false);
+  if (
+    isBinaryish(parent) &&
+    (key === "left" || key === "right") &&
+    !isFlattenedChild(path.node, parent, key) &&
+    needsClarifyingParentheses(parent, path.node)
+  ) {
+    return ["(", doc, ")"];
+  }
+  return doc;
+}
+
+function printBinaryishExpression(
+  path: AstPath<Enriched<BinaryishNode>>,
   print: PrintFn,
 ): Doc {
   const node = path.node;
-  const { left, right } = node;
-  const nodeOp = getOperator(node);
-  const nodePrecedence = getPrecedence(nodeOp);
-  const parentNode = getParentNode(path);
+  const operator = getOperator(node);
+  const topLevel = getBinaryishTopLevel(path);
+  const topEnclosing = getEnclosing(path, true, topLevel);
+  const isInsideParenthesis = isInsideParenthesisContext(topEnclosing);
 
-  const isLeftNodeBinaryish = isBinaryish(left);
-  const isRightNodeBinaryish = isBinaryish(right);
-  const isNestedExpression = isBinaryish(parentNode);
-  const isNestedRightExpression =
-    isNestedExpression && node === parentNode.right;
-
-  const isNodeSamePrecedenceAsLeftChild =
-    isLeftNodeBinaryish &&
-    nodePrecedence === getPrecedence(getOperator(left));
-  const isNodeSamePrecedenceAsParent =
-    isBinaryish(parentNode) &&
-    nodePrecedence === getPrecedence(getOperator(parentNode));
-
-  const docs: Doc[] = [];
+  // Left operand: either the flattened operand list of a same-precedence
+  // child, or a single grouped operand.
   const leftDoc: Doc = path.call(print, "left");
-  const operationDoc: Doc = path.call(print, "op");
+  const leftParts = binaryishParts.get(node.left);
+  const parts: Doc[] =
+    leftParts !== undefined && leftDoc === leftParts
+      ? [...leftParts]
+      : [group(leftDoc)];
+
+  // Right operand.
   const rightDoc: Doc = path.call(print, "right");
-
-  // This variable signifies that this node is a left child with the same
-  // precedence as its parent, and thus should be laid out on the same indent
-  // level as its parent, e.g:
-  // a = b >
-  //   c >  // -> the (b > c) node here
-  //   d
-  const isLeftChildNodeWithoutGrouping =
-    (isNodeSamePrecedenceAsLeftChild || !isLeftNodeBinaryish) &&
-    isNestedExpression &&
-    isNodeSamePrecedenceAsParent &&
-    !isNestedRightExpression;
-
-  // #265 - This variable signifies that the right child of this node should
-  // be laid out on the same indentation level, even though the left child node
-  // should be in its own group, e.g:
-  // a = b > c && d && e -> The node (d) here
-  const hasRightChildNodeWithoutGrouping =
-    !isLeftChildNodeWithoutGrouping &&
-    isNestedExpression &&
-    isNodeSamePrecedenceAsParent &&
-    !isNestedRightExpression;
-
-  // This variable signifies that the left node and right has the same
-  // precedence, and thus they should be laid out on the same indent level, e.g.:
-  // a = b > 1 &&
-  //   c > 1
-  const leftChildNodeSamePrecedenceAsRightChildNode =
-    isLeftNodeBinaryish &&
-    isRightNodeBinaryish &&
-    getPrecedence(getOperator(left)) === getPrecedence(getOperator(right));
-  // This variable signifies that this node is the top most binaryish node,
-  // and its left child node has the same precedence, e.g:
-  // a = b >
-  //   c >
-  //   d  // -> the entire node (b > c > d) here
-  const isTopMostParentNodeWithoutGrouping =
-    isNodeSamePrecedenceAsLeftChild && !isNestedExpression;
-
-  // If this expression is directly inside parentheses, we want to give it
-  // an extra level indentation, i.e.:
-  // ```
-  // createObject(
-  //   firstBoolean &&
-  //      secondBoolean
-  // );
-  // ```
-  // This is different behavior vs when the expression is in a variable
-  // declaration, i.e.:
-  // ```
-  // firstBoolean =
-  //   secondBoolean &&
-  //   thirdBoolean;
-  // ```
-  // This behavior is consistent with how upstream formats Javascript
-  const shouldIndentTopMostExpression = node.insideParenthesis;
-
-  if (
-    isLeftChildNodeWithoutGrouping ||
-    leftChildNodeSamePrecedenceAsRightChildNode ||
-    isTopMostParentNodeWithoutGrouping
-  ) {
-    docs.push(leftDoc);
-    docs.push(" ");
-    docs.push([operationDoc, line, rightDoc]);
-    return shouldIndentTopMostExpression ? indentConcat(docs) : docs;
-  }
-  if (hasRightChildNodeWithoutGrouping) {
-    docs.push(group(leftDoc));
-    docs.push(" ");
-    docs.push([operationDoc, line, rightDoc]);
-    return docs;
-  }
-  // At this point we know that this node is not in a binaryish chain, so we
-  // can safely group the left doc and right doc separately to have this effect:
-  // a = b
-  //  .c() > d
-  docs.push(group(leftDoc));
-  docs.push(" ");
-
-  // If the left child of a binaryish expression has an end of line comment,
-  // we want to make sure that comment is printed with the left child and
-  // followed by a hardline. Otherwise, it will lead to unstable comments in
-  // certain situation, because the EOL comment might become attached to the
-  // entire binaryish expression after the first format.
-  const leftChildHasEndOfLineComment =
-    asEnriched(node.left).comments?.some(
-      (comment) => comment.trailing && comment.placement === "endOfLine",
-    ) ?? false;
-
-  if (leftChildHasEndOfLineComment) {
-    docs.push(groupConcat([operationDoc, hardline, rightDoc]));
+  let right: Doc;
+  if (shouldInlineLogicalExpression(node)) {
+    // Prettier keeps an array/object literal on the operator's line. An Apex
+    // initializer head (`new Map<String, List<Id>>{`) can be long, so only
+    // keep it there when the head fits (see the ADR).
+    const groupId = Symbol("inline-logical");
+    right = [
+      operator,
+      group(indent(line), { id: groupId }),
+      indentIfBreak(rightDoc, { groupId }),
+    ];
   } else {
-    docs.push(groupConcat([operationDoc, line, rightDoc]));
+    right = [operator, line, rightDoc];
   }
-  return groupConcat(docs);
+
+  const { parent, key } = getEnclosing(path);
+  const nodeKind = getBinaryishKind(node);
+  const shouldBreak = hasTrailingLineComment(node.left);
+  const shouldGroup =
+    shouldBreak ||
+    (!(isInsideParenthesis && nodeKind === "logical") &&
+      getBinaryishKind(parent) !== nodeKind &&
+      getBinaryishKind(stripNested(node.left)) !== nodeKind &&
+      getBinaryishKind(stripNested(node.right)) !== nodeKind);
+  parts.push(" ", shouldGroup ? group(right, { shouldBreak }) : right);
+
+  const direct = getEnclosing(path, false);
+  if (isFlattenedChild(node, direct.parent, direct.key)) {
+    binaryishParts.set(node, parts);
+    return parts;
+  }
+
+  if (isInsideParenthesis) {
+    return parts;
+  }
+  const parentClass = parent?.["@class"];
+  // Break inside the parentheses of `(a || b).foo()`, `!(a || b)` etc.
+  if (
+    (key === "dottedExpr" && isChainNode(parent)) ||
+    parentClass === APEX_TYPES.PREFIX_EXPRESSION ||
+    parentClass === APEX_TYPES.CAST_EXPRESSION
+  ) {
+    return group([indent([softline, ...parts]), softline]);
+  }
+  let shouldNotIndent =
+    (parentClass === APEX_TYPES.RETURN_STATEMENT && !isSoqlHeaded(node)) ||
+    (parentClass === APEX_TYPES.FOR_C_STYLE_CONTROL && key === "condition");
+  if (parentClass === APEX_TYPES.TERNARY_EXPRESSION && key === "condition") {
+    const grandparent = getEnclosing(path, true, topEnclosing.depth).parent;
+    shouldNotIndent =
+      grandparent?.["@class"] !== APEX_TYPES.RETURN_STATEMENT &&
+      !isCallLike(grandparent);
+  }
+  // Assignments indent their right side themselves (break-after-operator),
+  // except when it hugs a SOQL/SOSL head (see the ADR), in which case the
+  // chain needs its own indentation.
+  const shouldIndentIfInlining =
+    isAssignmentLike(parent) && !isSoqlHeaded(node);
+  if (
+    shouldNotIndent ||
+    isInlineLogicalExpression(node) ||
+    (!shouldInlineLogicalExpression(node) && shouldIndentIfInlining)
+  ) {
+    return group(parts);
+  }
+  const [head, ...rest] = parts;
+  return group([head ?? "", indent(rest)]);
 }
 
 function handleAssignmentExpression(
@@ -899,7 +983,9 @@ function handleJavaTypeRef(
 function handleStatementBlockMember(
   modifier?: string,
 ): (
-  path: AstPath<Enriched<jorje.StmntBlockMember | jorje.StaticStmntBlockMember>>,
+  path: AstPath<
+    Enriched<jorje.StmntBlockMember | jorje.StaticStmntBlockMember>
+  >,
   print: PrintFn,
 ) => Doc {
   return (path, print) => {
@@ -1298,9 +1384,8 @@ function handleTryCatchFinallyBlock(
     );
     catchBlockContainsTrailingComments = node.catchBlocks.map(
       (catchBlock) =>
-        asEnriched(catchBlock).comments?.some(
-          (comment) => comment.trailing,
-        ) ?? false,
+        asEnriched(catchBlock).comments?.some((comment) => comment.trailing) ??
+        false,
     );
     catchBlockDocs.forEach((catchBlockDoc: Doc, index: number) => {
       const shouldAddHardLineBeforeCatch =
@@ -2014,7 +2099,8 @@ function handleIfElseBlock(
   );
   const ifBlockContainsTrailingComments: boolean[] = node.ifBlocks.map(
     (ifBlock) =>
-      asEnriched(ifBlock).comments?.some((comment) => comment.trailing) ?? false,
+      asEnriched(ifBlock).comments?.some((comment) => comment.trailing) ??
+      false,
   );
 
   let lastIfBlockHardLineInserted = false;
@@ -2064,10 +2150,7 @@ function handleIfElseBlock(
   return groupConcat(parts);
 }
 
-function handleIfBlock(
-  path: AstPath<EnrichedIfBlock>,
-  print: PrintFn,
-): Doc {
+function handleIfBlock(path: AstPath<EnrichedIfBlock>, print: PrintFn): Doc {
   const node = path.node;
   const statementType: Doc = path.call(print, "stmnt", "@class");
   const statementDoc: Doc = path.call(print, "stmnt");
@@ -2217,18 +2300,6 @@ function handleCastExpression(
   parts.push(")");
   parts.push(" ");
   parts.push(path.call(print, "expr"));
-  return parts;
-}
-
-function handleNullCoalescingExpression(
-  path: AstPath<Enriched<jorje.NullCoalescingExpr>>,
-  print: PrintFn,
-): Doc {
-  const parts: Doc[] = [];
-  parts.push(path.call(print, "left"));
-  parts.push(" ");
-  parts.push("??");
-  parts.push(groupIndentConcat([line, path.call(print, "right")]));
   return parts;
 }
 
@@ -3723,7 +3794,7 @@ const singleNodeHandlers = {
   [APEX_TYPES.SUPER_METHOD_CALL_EXPRESSION]: handleSuperMethodCallExpression,
   [APEX_TYPES.SOQL_EXPRESSION]: handleSoqlExpression,
   [APEX_TYPES.SOSL_EXPRESSION]: handleSoslExpression,
-  [APEX_TYPES.NULL_COALESCING_EXPRESSION]: handleNullCoalescingExpression,
+  [APEX_TYPES.NULL_COALESCING_EXPRESSION]: handleBinaryishExpression,
 
   // New Object Init
   [APEX_TYPES.NEW_SET_INIT]: handleNewSetInit,

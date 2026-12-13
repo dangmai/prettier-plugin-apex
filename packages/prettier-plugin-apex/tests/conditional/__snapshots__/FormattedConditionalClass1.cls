@@ -54,8 +54,8 @@ class Conditional {
 
   void veryLongConditional() {
     if (
-      !SObjectType.Attribute__c.fields.Name.isAccessible() &&
-      !SObjectType.Attribute__c.fields.Display_on_Actions_Tab__c.isAccessible() ||
+      (!SObjectType.Attribute__c.fields.Name.isAccessible() &&
+        !SObjectType.Attribute__c.fields.Display_on_Actions_Tab__c.isAccessible()) ||
       !SObjectType.Attribute__c.fields.Display_Order__c.isAccessible() ||
       !SObjectType.Attribute__c.fields.Icon__c.isAccessible() ||
       !SObjectType.Action__c.fields.Name.isAccessible() ||
@@ -69,7 +69,7 @@ class Conditional {
       !SObjectType.Action__c.fields.From_Date__c.isAccessible() ||
       !SObjectType.Action__c.fields.To_Date__c.isAccessible() ||
       !SObjectType.Action__c.fields.Parent__c.isAccessible() |
-      !SObjectType.Action__c.fields.RecordTypeId.isAccessible()
+        !SObjectType.Action__c.fields.RecordTypeId.isAccessible()
     ) {
       System.debug('true');
     }

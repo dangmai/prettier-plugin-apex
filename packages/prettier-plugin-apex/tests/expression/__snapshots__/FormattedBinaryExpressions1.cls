@@ -20,7 +20,7 @@ public class BinaryExpressions {
     // prettier: tests/format/js/binary-expression/test.js (B1 mixed * and / in + chain)
     Integer x3 =
       longVariable +
-      longVariable * longVariable * longVariable / longVariable +
+      (longVariable * longVariable * longVariable) / longVariable +
       longVariable;
 
     // prettier: tests/format/js/binary-expression/test.js (B2 && chain)
@@ -33,9 +33,9 @@ public class BinaryExpressions {
       longVariable;
     // prettier: tests/format/js/binary-expression/test.js (B2 mixed && and ||)
     Boolean x5 =
-      longVariable && longVariable ||
-      longVariable && longVariable ||
-      longVariable && longVariable;
+      (longVariable && longVariable) ||
+      (longVariable && longVariable) ||
+      (longVariable && longVariable);
 
     // prettier: tests/format/js/binary-expression/test.js (B3 single binary, left operand breaks)
     List<String> x8 =
@@ -51,14 +51,11 @@ public class BinaryExpressions {
       longVariable + longVariable;
     // prettier: tests/format/js/binary-expression/test.js (B4 mixed comparison fits on next line)
     Boolean x10 =
-      longVariable > longint &&
-      longVariable == 0 + longVariable * longVariable;
+      longVariable > longint && longVariable == 0 + longVariable * longVariable;
 
     // prettier: tests/format/js/binary-expression/test.js (B5 ternary with binary test as call argument)
     foo(
-      obj.property * new Klass() &&
-        obj instanceof Klass &&
-        longVariable
+      obj.property * new Klass() && obj instanceof Klass && longVariable
         ? number + 5
         : false
     );
@@ -70,7 +67,8 @@ public class BinaryExpressions {
     }
     // prettier: tests/format/js/binary-expression/if.js (B7 breaks)
     if (
-      this.hasPlugin('dynamicImports') && this.lookahead().type == tt.parenLeft
+      this.hasPlugin('dynamicImports') &&
+      this.lookahead().type == tt.parenLeft
     ) {
     }
     // prettier: tests/format/js/binary-expression/if.js (B7 single comparison)
@@ -93,9 +91,7 @@ public class BinaryExpressions {
     // issue #2366
     if (
       alpha.getValue() &&
-      (beta.getValue() ||
-      gamma.getValue() ||
-      delta.getValue())
+      (beta.getValue() || gamma.getValue() || delta.getValue())
     ) {
       doThings();
     }
@@ -103,14 +99,16 @@ public class BinaryExpressions {
 
   Object returns() {
     // prettier: tests/format/js/binary-expression/return.js (B9 return of a binary)
-    return this.hasPlugin('dynamicImports') &&
-      this.lookahead().type == tt.parenLeft.right;
+    return (
+      this.hasPlugin('dynamicImports') &&
+      this.lookahead().type == tt.parenLeft.right
+    );
   }
 
   Object returnTernaries() {
     // prettier: tests/format/js/binary-expression/return.js (B10 return ternary, binary test)
     return this.hasPlugin('dynamicImports') &&
-      this.lookahead().type == tt.parenLeft.right
+        this.lookahead().type == tt.parenLeft.right
       ? true
       : false;
   }
@@ -118,36 +116,42 @@ public class BinaryExpressions {
   Object returnTernaries2() {
     // prettier: tests/format/js/binary-expression/return.js (B10 return ternary, comparison test)
     return this.calculate().compute().first.numberOfThings >
-      this.calculate().compute().last.numberOfThings
+        this.calculate().compute().last.numberOfThings
       ? true
       : false;
   }
 
   Object returnNested() {
     // prettier: tests/format/js/return-statement/binaryish.js (B11 nested || inside && chain)
-    return (property.isIdentifier() &&
-    FUNCTIONS[property.node.name] &&
-    (object.isIdentifier(JEST_GLOBAL) ||
-    (callee.isMemberExpression() && shouldHoistExpression(object))) &&
-    FUNCTIONS.get(property.node.name).call(expr.get('arguments')));
+    return (
+      property.isIdentifier() &&
+      FUNCTIONS[property.node.name] &&
+      (object.isIdentifier(JEST_GLOBAL) ||
+        (callee.isMemberExpression() && shouldHoistExpression(object))) &&
+      FUNCTIONS.get(property.node.name).call(expr.get('arguments'))
+    );
   }
 
   Object returnCalls() {
     // prettier: tests/format/js/return-statement/binaryish.js (B12 calls with ternary argument)
-    return (chalk.bold(
-      'No tests found related to files changed since last commit.\n'
-    ) +
-    chalk.dim(
-      patternInfo.watch
-        ? 'Press `a` to run all tests, or run Jest with `--watchAll`.'
-        : 'Run Jest without `-o` to run all tests.'
-    ));
+    return (
+      chalk.bold(
+        'No tests found related to files changed since last commit.\n'
+      ) +
+      chalk.dim(
+        patternInfo.watch
+          ? 'Press `a` to run all tests, or run Jest with `--watchAll`.'
+          : 'Run Jest without `-o` to run all tests.'
+      )
+    );
   }
 
   Object returnUnary() {
     // prettier: tests/format/js/return-statement/binaryish.js (B13 unary operands)
-    return !filePath.contains(coverageDirectory) &&
-      !filePath.endsWith('.' + SNAPSHOT_EXTENSION);
+    return (
+      !filePath.contains(coverageDirectory) &&
+      !filePath.endsWith('.' + SNAPSHOT_EXTENSION)
+    );
   }
 
   void misc() {
@@ -166,8 +170,10 @@ public class BinaryExpressions {
       -1;
 
     // prettier: tests/format/js/binary-expression/unary.js (B15 negated parenthesized binary)
-    Boolean anyTestFailures = !(aggregatedResults.numFailedTests == 0 &&
-    aggregatedResults.numRuntimeErrorTestSuites == 0);
+    Boolean anyTestFailures = !(
+      aggregatedResults.numFailedTests == 0 &&
+      aggregatedResults.numRuntimeErrorTestSuites == 0
+    );
 
     // prettier: tests/format/js/binary-expression/comment.js (B16 binary in call args)
     Integer a = x(
@@ -181,41 +187,44 @@ public class BinaryExpressions {
     a =
       // Comment 1
       ((Math.random() * (yRange * (1 - minVerticalFraction))) +
-      (minVerticalFraction * yRange)) - offset;
+        (minVerticalFraction * yRange)) -
+      offset;
 
     // prettier: tests/format/js/member-expression/logical.js (B18 short binary as member object)
     x = (veryLongVeryLongVeryLong || e).prop;
     // prettier: tests/format/js/member-expression/logical.js (B18 long binary as member object)
-    x = (veryLongVeryLongVeryLong ||
-      anotherVeryLongVeryLongVeryLong ||
-      veryVeryVeryLongError)
+    x = (
+        veryLongVeryLongVeryLong ||
+        anotherVeryLongVeryLongVeryLong ||
+        veryVeryVeryLongError
+      )
       .prop;
 
     // prettier: tests/format/js/logical-expression/issue-7024.js (B19 redundant parens across ||)
     Boolean radioSelectedAttr =
       (isAnyValueSelected &&
-      node.getAttribute(radioAttr.toLowerCase()) == radioValue) ||
+        node.getAttribute(radioAttr.toLowerCase()) == radioValue) ||
       ((!isAnyValueSelected && values[a].isDefault == true) || a == 0);
 
     // prettier: tests/format/js/logical-expression/logical-expression-operators.js (B20 parens normalization)
-    r = foo && bar || baz;
-    r = foo || bar && baz;
+    r = (foo && bar) || baz;
+    r = foo || (bar && baz);
     r = foo && (bar && baz);
     // prettier: tests/format/js/binary-expression/equality.js (B20 nested equality)
-    r = x == y == z;
+    r = (x == y) == z;
     // prettier: tests/format/js/binary-expression/math.js (B20 bitwise and shift mixes)
-    r = x | y & z;
-    r = x & y >> z;
-    r = x << y | z;
-    r = x << y >> z;
+    r = x | (y & z);
+    r = x & (y >> z);
+    r = (x << y) | z;
+    r = (x << y) >> z;
     // prettier: tests/format/js/binary-expression/math.js (B20 mixed * and /, stands in for * %)
-    r = x * y / z;
+    r = (x * y) / z;
     r = x + y / z;
 
     // prettier: tests/format/js/binary-math/parens.js (B22 math paren cleanup)
     Integer res = size < SIZE ? 0 : (((size - 1) >>> SHIFT) << SHIFT);
     sign = 1 - (2 * (b[3] >> 7));
-    Decimal d = 2 / 3 * 10 / 2 + 2;
+    Decimal d = ((2 / 3) * 10) / 2 + 2;
     // prettier: tests/format/js/binary-math/parens.js (B22 long arithmetic RHS)
     Decimal rotateX =
       ((RANGE / rect.height) * refY - RANGE / 2) *
@@ -225,8 +234,7 @@ public class BinaryExpressions {
     b = !(foo instanceof Bar);
 
     // issue #1740
-    b > 1 &&
-    c > 1;
+    b > 1 && c > 1;
     // issue #1740 (as an assignment)
     Boolean result = b > 1 && c > 1;
   }

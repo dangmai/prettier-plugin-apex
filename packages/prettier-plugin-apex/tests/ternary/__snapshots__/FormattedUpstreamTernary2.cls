@@ -31,8 +31,7 @@ public class UpstreamTernary {
                               : 5; // 'There was an issue with the payment.  Please contact support.'
 
         // prettier: tests/format/js/ternaries/nested.js (D5 fizzbuzz)
-        String message = Math.mod(i, 3) == 0 &&
-            Math.mod(i, 5) == 0
+        String message = Math.mod(i, 3) == 0 && Math.mod(i, 5) == 0
             ? 'fizzbuzz'
             : Math.mod(i, 3) == 0
                   ? 'fizz'
@@ -74,8 +73,7 @@ public class UpstreamTernary {
 
         // prettier: tests/format/js/ternaries/nested-in-condition.js (D10 ternary-in-test with binary inner test)
         myVar = (myNumber / 10 >= 2 &&
-                (myNumber / 100 < 10 ||
-                myNumber / 100 >= 20)
+                (myNumber / 100 < 10 || myNumber / 100 >= 20)
                 ? kochabCooieGameOnOboleUnweave
                 : annularCooeedSplicesWalksWayWay)
             ? anodyneCondosMalateOverateRetinol
@@ -102,7 +100,7 @@ public class UpstreamTernary {
             bifornCringerMoshedPerplexSawder,
             askTrovenaBeenaDependsRowans,
             glimseGlyphsHazardNoopsTieTie == averredBathersBoxroomBuggyNurl &&
-                anodyneCondosMalateOverateRetinol
+                    anodyneCondosMalateOverateRetinol
                 ? annularCooeedSplicesWalksWayWay
                 : kochabCooieGameOnOboleUnweave
         );

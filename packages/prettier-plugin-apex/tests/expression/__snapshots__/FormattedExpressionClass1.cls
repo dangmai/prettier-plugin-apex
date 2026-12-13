@@ -117,8 +117,10 @@ class Conditional extends Object {
         foo.Status__c == 'Active'
     );
 
-    return foo.Very_Long_Property_Name_That_Will_Break__c == true &&
-      foo.Status__c == 'Active';
+    return (
+      foo.Very_Long_Property_Name_That_Will_Break__c == true &&
+      foo.Status__c == 'Active'
+    );
   }
 
   void castExpression() {
@@ -206,19 +208,22 @@ class Conditional extends Object {
         WHERE Acc__c = :accntId
       ]
       .Boolean__c &&
-      ([
-        SELECT Id, Name, Boolean__c
-        FROM Saaaaasdasdasddsasdasdd__c
-        WHERE Acc__c = :accntId
-      ]
-      .size() > [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size());
+        ([
+          SELECT Id, Name, Boolean__c
+          FROM Saaaaasdasdasddsasdasdd__c
+          WHERE Acc__c = :accntId
+        ]
+        .size() >
+          [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId]
+          .size());
     Boolean hasFoo =
       ([
         SELECT Boolean__c
         FROM Saaaa__c
         WHERE Acc__c = :accntId
       ]
-      .Boolean__c && false) &&
+      .Boolean__c &&
+        false) &&
       ([
         SELECT Id, Name, Boolean__c
         FROM Saaaaasdasdasddsasdasdd__c
@@ -263,9 +268,8 @@ class Conditional extends Object {
     // Therefore the formatted code does not look as nice as Prettier's core,
     // but we can't change it because it will change the code's behavior.
     myVeryLongBooleanVariable =
-      anExtremelyVeryLongVariable >
-      anotherVeryLongVariable ==
-      anExtremelyVeryLongVariable <
+      ((anExtremelyVeryLongVariable > anotherVeryLongVariable) ==
+        anExtremelyVeryLongVariable) <
       anotherVeryLongVariable;
 
     myVeryLongBooleanVariable =
@@ -296,14 +300,14 @@ class Conditional extends Object {
       [SELECT Id FROM Saaaaaaaaaaaa__c WHERE Acc__c = :accntId] > 0;
     Boolean hasFoo =
       [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() >
-      sijdjosdijosadjsoajdsaoid.sdhuewidhjwieojfoewjfioejwfojsajdosjaikdisaojosajid();
+        sijdjosdijosadjsoajdsaoid.sdhuewidhjwieojfoewjfioejwfojsajdosjaikdisaojosajid();
 
     Boolean hasFoo =
       [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() >
-      [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size()[0];
+        [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId].size()[0];
     Boolean hasFoo =
       [SELECT Id FROM Saaaaa__c WHERE Acc__c = :accntId].size() >
-      [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId];
+        [SELECT Id FROM Sfdsfsdfsdf__c WHERE Acc__c = :accntId];
   }
 
   void triggerVariableExpr_inOtherSuite() {

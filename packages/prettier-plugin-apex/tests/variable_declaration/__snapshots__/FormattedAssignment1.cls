@@ -87,8 +87,10 @@ public class Assignment {
     Integer loooooooooooooooooooooooooong8 = -looooooooooooooong.looooooooooooooong.loooooong;
 
     // prettier: tests/format/js/assignment-expression/issue-2184.js (A16 binary as member object)
-    Decimal areaPercentageDiff = (topRankedZoneFit.areaPercentageRemaining -
-      previousZoneFitNow.areaPercentageRemaining)
+    Decimal areaPercentageDiff = (
+        topRankedZoneFit.areaPercentageRemaining -
+        previousZoneFitNow.areaPercentageRemaining
+      )
       .setScale(2);
 
     // prettier: tests/format/js/member-expression/expand.js (A17 computed index RHS)
@@ -112,9 +114,7 @@ public class Assignment {
     // prettier: tests/format/js/assignment-expression/comments/string.js (A19 own-line comment before RHS)
     fnString =
       // Comment
-      'some' +
-      'long' +
-      'string';
+      'some' + 'long' + 'string';
     // prettier: tests/format/js/assignment-expression/comments/number.js (A19 inline block comment)
     fnNumber = /* comment */ 3;
 

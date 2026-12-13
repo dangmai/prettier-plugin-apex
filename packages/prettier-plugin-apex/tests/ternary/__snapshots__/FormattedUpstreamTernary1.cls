@@ -31,8 +31,7 @@ public class UpstreamTernary {
                   : 5; // 'There was an issue with the payment.  Please contact support.'
 
     // prettier: tests/format/js/ternaries/nested.js (D5 fizzbuzz)
-    String message = Math.mod(i, 3) == 0 &&
-      Math.mod(i, 5) == 0
+    String message = Math.mod(i, 3) == 0 && Math.mod(i, 5) == 0
       ? 'fizzbuzz'
       : Math.mod(i, 3) == 0
           ? 'fizz'
@@ -98,7 +97,7 @@ public class UpstreamTernary {
       bifornCringerMoshedPerplexSawder,
       askTrovenaBeenaDependsRowans,
       glimseGlyphsHazardNoopsTieTie == averredBathersBoxroomBuggyNurl &&
-        anodyneCondosMalateOverateRetinol
+          anodyneCondosMalateOverateRetinol
         ? annularCooeedSplicesWalksWayWay
         : kochabCooieGameOnOboleUnweave
     );

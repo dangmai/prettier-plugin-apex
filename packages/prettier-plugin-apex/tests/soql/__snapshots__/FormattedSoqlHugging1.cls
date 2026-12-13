@@ -48,10 +48,9 @@ public class SoqlHugging {
       .isEmpty() && otherCondition;
     // apex-specific (query fits, && other operand breaks)
     Boolean isValid =
-      [SELECT Id FROM Something__c]
-      .isEmpty() &&
-      someOtherVeryLongConditionName &&
-      yetAnotherCondition;
+      [SELECT Id FROM Something__c].isEmpty() &&
+        someOtherVeryLongConditionName &&
+        yetAnotherCondition;
     // apex-specific (query as right operand)
     Boolean isValid =
       expectedRecordCount ==
@@ -253,11 +252,11 @@ public class SoqlHugging {
   Boolean returnBinary() {
     // apex-specific (return, query breaks, binary)
     return [
-        SELECT Id
-        FROM Contact
-        WHERE Name = 'Super Long Name That Will Break On Its Own'
-      ]
-      .size() > 0;
+      SELECT Id
+      FROM Contact
+      WHERE Name = 'Super Long Name That Will Break On Its Own'
+    ]
+    .size() > 0;
   }
 
   void sosl() {

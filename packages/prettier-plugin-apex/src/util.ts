@@ -56,16 +56,6 @@ export function assertNever(value: never): never {
   throw new Error(`Unhandled subtype: ${value}. Please file a bug report.`);
 }
 
-export function isBinaryish(
-  node: { "@class": string } | null | undefined,
-): node is jorje.BinaryExpr | jorje.BooleanExpr {
-  return (
-    node != null &&
-    (node["@class"] === APEX_TYPES.BOOLEAN_EXPRESSION ||
-      node["@class"] === APEX_TYPES.BINARY_EXPRESSION)
-  );
-}
-
 /**
  * Check if this comment is an ApexDoc-style comment, i.e. a block comment
  * in which every line between the first and the last starts with `*` (after
@@ -142,6 +132,14 @@ export function checkIfParentIsDottedExpression(path: AstPath): boolean {
  * @param ast the Abstract Syntax Tree to compare
  * @param newObj the newly created object
  */
+function isBinaryishClass(apexClass: string | undefined): boolean {
+  return (
+    apexClass === APEX_TYPES.BINARY_EXPRESSION ||
+    apexClass === APEX_TYPES.BOOLEAN_EXPRESSION ||
+    apexClass === APEX_TYPES.NULL_COALESCING_EXPRESSION
+  );
+}
+
 export function massageAstNode(
   ast: EnrichedApexNode,
   newObj: Record<string, unknown>,
@@ -171,6 +169,34 @@ export function massageAstNode(
     const inner = clone.dottedExpr.value as unknown as jorje.VariableExpr;
     newObj["names"] = inner.names.concat(clone.names);
     newObj["dottedExpr"] = inner.dottedExpr;
+  } else if (
+    ast["@class"] === APEX_TYPES.BINARY_EXPRESSION ||
+    ast["@class"] === APEX_TYPES.BOOLEAN_EXPRESSION ||
+    ast["@class"] === APEX_TYPES.NULL_COALESCING_EXPRESSION
+  ) {
+    // Like Prettier, we add parentheses to clarify precedence between
+    // binary-ish operators, e.g. `(a && b) || c`. They wrap the subtree jorje
+    // parsed, so they don't change the tree's shape apart from the NestedExpr.
+    const clone = newObj as { left?: unknown; right?: unknown };
+    for (const side of ["left", "right"] as const) {
+      let value = clone[side] as { "@class"?: string; expr?: unknown };
+      while (
+        value?.["@class"] === APEX_TYPES.NESTED_EXPRESSION &&
+        isBinaryishClass((value.expr as { "@class"?: string })?.["@class"])
+      ) {
+        value = value.expr as typeof value;
+      }
+      clone[side] = value;
+    }
+  } else if (ast["@class"] === APEX_TYPES.RETURN_STATEMENT) {
+    // Like Prettier, we add parentheses around a returned binary-ish
+    // expression when it breaks, and drop redundant ones when it doesn't.
+    const clone = newObj as unknown as { expr: { value?: unknown } };
+    let value = clone.expr.value as { "@class"?: string; expr?: unknown };
+    while (value?.["@class"] === APEX_TYPES.NESTED_EXPRESSION) {
+      value = value.expr as typeof value;
+    }
+    clone.expr = { value };
   } else if (ast["@class"] === APEX_TYPES.WHERE_COMPOUND_EXPRESSION) {
     // This flattens the SOQL/SOSL Compound Expression, e.g.:
     // SELECT Id FROM Account WHERE Name = 'Name' AND (Status = 'Active' AND City = 'Boston')
@@ -304,33 +330,6 @@ export function getParentType(type: string): string | undefined {
 // left (a > b == c), op (>), right (d)
 // The consequence is that formatted code does not look as nice as Prettier's core,
 // but we can't change it because it will change the code's behavior.
-const PRECEDENCE: { [key: string]: number } = {};
-[
-  ["||"],
-  ["&&"],
-  ["|"],
-  ["^"],
-  ["&"],
-  ["==", "===", "!=", "!==", "<>", "<", ">", "<=", ">="],
-  [">>", "<<", ">>>"],
-  ["+", "-"],
-  ["*", "/", "%"],
-].forEach((tier, i) => {
-  tier.forEach((op) => {
-    PRECEDENCE[op] = i;
-  });
-});
-
-export function getPrecedence(op: string): number {
-  const precedence = PRECEDENCE[op];
-  /* v8 ignore start */
-  if (precedence === undefined) {
-    throw new Error(`Failed to get precedence for operator ${op}`);
-  }
-  /* v8 ignore start */
-  return precedence;
-}
-
 export async function doesFileExist(file: string): Promise<boolean> {
   return fs
     .access(file, fs.constants.F_OK)

@@ -11,7 +11,7 @@ class NewObject {
     );
     List<String> aCopy = new List<String>(
       superDuperVeryInsanelyLongVariableNameThatWillSurelyBreak &&
-      anotherSuperDuperVeryInsanelyLongVariableNameThatWillSurelyBreak
+        anotherSuperDuperVeryInsanelyLongVariableNameThatWillSurelyBreak
     );
     List<String> aCopy = new List<String>(a);
     List<String> b = new List<String>{};
@@ -40,7 +40,7 @@ class NewObject {
     );
     Set<String> aCopy = new Set<String>(
       superDuperVeryInsanelyLongVariableNameThatWillSurelyBreak &&
-      anotherSuperDuperVeryInsanelyLongVariableNameThatWillSurelyBreak
+        anotherSuperDuperVeryInsanelyLongVariableNameThatWillSurelyBreak
     );
     Set<String> b = new Set<String>{};
     Set<String> c = new Set<String>{ 'a', 'b' };
@@ -64,7 +64,7 @@ class NewObject {
     );
     Map<String, String> aCopy = new Map<String, String>(
       superDuperVeryInsanelyLongVariableNameThatWillSurelyBreak &&
-      anotherSuperDuperVeryInsanelyLongVariableNameThatWillSurelyBreak
+        anotherSuperDuperVeryInsanelyLongVariableNameThatWillSurelyBreak
     );
     Map<String, String> b = new Map<String, String>{};
     Map<String, String> c = new Map<String, String>{ 'a' => 'b', 'c' => 'd' };
