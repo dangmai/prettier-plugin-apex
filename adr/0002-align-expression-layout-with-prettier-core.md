@@ -13,7 +13,7 @@ The plugin grew its own heuristics for where to break assignments, binary-ish
 expressions (`+`, `&&`, `??`, ...), method/member chains and ternaries. They
 were added one issue at a time and interact poorly, which produces a steady
 stream of reports about odd breaks, e.g. #319, #573, #1740, #1762, #2366, #435,
-#1951 and #1342.
+and #1951.
 
 Prettier core has solved the same problems for JavaScript and TypeScript, with
 years of tuning and a large fixture suite behind it. Apex's expression grammar
@@ -31,16 +31,23 @@ of writing) for:
   "poorly breakable call chain" rule and `hasShortKey` for name-value pairs.
   Operators stay at the end of the line.
 - **Binary-ish expressions**, with `??` treated as binary-ish: same-precedence
-  flattening, and indentation decided by the parent context.
+  flattening, indentation decided by the parent context, and clarifying
+  parentheses when operators of different precedence mix (`(a && b) || c`).
+  Apex puts equality and relational operators in one precedence tier, unlike
+  JS (checked against jorje), so `a == b < c` prints as `(a == b) < c`.
+- **Return values**: a binary-ish value that breaks goes inside parentheses,
+  as in Prettier's `return (\n  a &&\n  b\n);`.
 - **Member chains**: a port of `member-chain.js`, including the capitalized
   "factory" head heuristic and the group-count cutoff. Apex is
   case-insensitive, but we keep Prettier's capitalization rule since
   conventionally formatted Apex capitalizes class names. One constraint is
   Apex's: jorje folds consecutive names (`Schema.SObjectType.Account.getX`)
   into one node, and the Salesforce compiler rejects line breaks between them
-  (#69). So breaks only happen between jorje nodes. In practice the head of a
-  chain always keeps its first call (`Schema.getGlobalDescribe()`), and the
-  factory heuristic only decides the group-count cutoff.
+  (#69). jorje only splits names into separate nodes where the source had
+  whitespace between them, so breaks only go there or after a call or index.
+  In practice the head of a chain keeps its first call
+  (`Schema.getGlobalDescribe()`), and the factory heuristic mostly decides the
+  group-count cutoff.
 - **Ternaries**: Prettier's default style, not `experimentalTernaries`.
 - **Multiple declarators**: one per line when any of them has an initializer.
 - **Last-argument expansion** for call arguments.
@@ -70,7 +77,10 @@ the upstream fixture each one came from.
    function body than a data literal, and breaking before `[` wastes a line and
    an indent level, so we hug in every case. We considered hugging only when the
    query couldn't fit on the next line either, but Prettier's doc printer can't
-   express that: it only measures up to the next possible line break.
+   express that: it only measures up to the next possible line break. The
+   statement is printed on one line if it fits, and otherwise the query is
+   broken open, even if the query alone would fit, so the break never lands on
+   an operator after `]`.
 
 2. **Collection initializers act like JS array/object literals**, with a guard.
    Non-empty `new List/Set/Map<...>{...}` initializers are huggable last call

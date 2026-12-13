@@ -24,6 +24,11 @@ hands it an enriched jorje AST; the printer walks it and emits Prettier's
   query the user wrote multi-line) are driven by metadata the parser attaches
   during its enrichment pass — see `parser-modes.md`. The printer should rely on
   that metadata rather than re-deriving layout from raw locations.
+- Assignment, binary-ish, member-chain, call-argument and ternary layout are
+  ports of Prettier core's `src/language-js/print/` (see ADR 2); node-level
+  heuristics for them live in `src/layout.ts`. For a new layout question,
+  start from what Prettier does for the JS equivalent, and record any
+  Apex-specific departure in the ADR.
 - Background: Prettier's doc model (the `group`/`line`/`indent` algebra) and
   Wadler-style pretty-printing. CONTRIBUTING.md links the canonical references.
 

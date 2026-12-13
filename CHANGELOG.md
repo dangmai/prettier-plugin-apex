@@ -1,5 +1,17 @@
 # Unreleased
 
+## Formatting Changes
+
+- Align assignment, binary-ish, member chain and ternary layout with Prettier core, see [ADR 2](adr/0002-align-expression-layout-with-prettier-core.md). This reformats most codebases. Notable changes:
+  - Long right-hand sides break after `=` instead of inside the value ([#319](https://github.com/dangmai/prettier-plugin-apex/issues/319), [#1762](https://github.com/dangmai/prettier-plugin-apex/issues/1762)).
+  - `??` is formatted like other binary operators, and mixed `&&`/`||` and other mixed-precedence operators get clarifying parentheses ([#1740](https://github.com/dangmai/prettier-plugin-apex/issues/1740), [#2366](https://github.com/dangmai/prettier-plugin-apex/issues/2366)).
+  - A broken binary-ish `return` value is wrapped in parentheses.
+  - Method chains break according to Prettier's member chain rules ([#435](https://github.com/dangmai/prettier-plugin-apex/issues/435)).
+  - A last call argument that is a collection initializer or SOQL/SOSL query is hugged ([#1951](https://github.com/dangmai/prettier-plugin-apex/issues/1951)).
+  - Statements starting with a SOQL/SOSL query keep `[` on the first line when they don't fit ([#573](https://github.com/dangmai/prettier-plugin-apex/issues/573)).
+  - Nested ternaries are indented like Prettier 3.
+  - Multiple variable declarators go on separate lines when any has a value.
+
 ## Internal Changes
 
 - Remove unused JAXB dependencies from the HTTP server ([issue](https://github.com/dangmai/prettier-plugin-apex/issues/2474)).
