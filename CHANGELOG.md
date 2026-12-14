@@ -12,7 +12,7 @@
   - Nested ternaries are indented like Prettier 3.
   - Multiple variable declarators go on separate lines when any has a value.
 - Print empty class, constructor, and method bodies as `{}` ([#1950](https://github.com/dangmai/prettier-plugin-apex/issues/1950)) - thanks to @gezerui888.
-- Print other empty bodies as `{}` like Prettier does: interfaces, enums, triggers, initializers, property accessors, loops, `when` blocks and `catch` blocks without `finally`. Empty `if`/`else`/`try`/`finally` bodies are unchanged.
+- Print other empty bodies as `{}` like Prettier does: interfaces, enums, triggers, initializers, property accessors, loops, `when` blocks and `catch` blocks without `finally`. Empty `if`/`else`/`try`/`finally` bodies are unchanged, and a property with empty accessors can now fit on one line, e.g. `Integer p { get {} set {} }`.
 
 ## Internal Changes
 

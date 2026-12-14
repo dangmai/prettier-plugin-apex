@@ -2076,6 +2076,14 @@ function shouldPrintEmptyBlockOnOneLine(
   if (ownerClass === undefined) {
     return false;
   }
+  // Anonymous Apex wraps each top-level statement in a StmntBlockMember, so
+  // there it is a bare block, not an initializer.
+  if (
+    ownerClass === APEX_TYPES.STATEMENT_BLOCK_MEMBER &&
+    getParentNode(path, 1)?.["@class"] === APEX_TYPES.ANONYMOUS_BLOCK_UNIT
+  ) {
+    return false;
+  }
   if (ownerClass === APEX_TYPES.CATCH_BLOCK) {
     const tryBlock = getParentNode(path, 1);
     return (
