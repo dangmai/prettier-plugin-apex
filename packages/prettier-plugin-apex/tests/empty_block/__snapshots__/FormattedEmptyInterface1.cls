@@ -1,2 +1,1 @@
-interface EmptyInterface {
-}
+interface EmptyInterface {}

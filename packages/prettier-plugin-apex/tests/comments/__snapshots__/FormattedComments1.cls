@@ -191,8 +191,7 @@ class Comments {
     for (
       // Inline SOQL For 1
       Contact a : [SELECT Id FROM Contact]
-    ) {
-    }
+    ) {}
     for (Contact a : [SELECT Id FROM Contact]) {
       // Trailing Inline SOQL For 1
       System.debug('Hello');
@@ -216,8 +215,7 @@ class Comments {
         FROM Contact
         WHERE Id != NULL AND Name != 'Hello'
       ]
-    ) {
-    }
+    ) {}
     for (Contact a : [
       SELECT Id, Name, Description, Birthdate
       FROM Contact
@@ -239,21 +237,17 @@ class Comments {
         Id != NULL
         // Inline SOQL for 3
         AND Name != 'Hello'
-    ]) {
-    }
+    ]) {}
     for (
       /* Block SOQL For 1 */
       Contact a : [SELECT Id FROM Contact]
-    ) {
-    }
-    for (/* Block SOQL For 2 */ Contact a : [SELECT Id FROM Contact]) {
-    }
+    ) {}
+    for (/* Block SOQL For 2 */ Contact a : [SELECT Id FROM Contact]) {}
     for (/* Block SOQL For 2 */ Contact a : [
       SELECT Id, Name, Description, Birthdate
       FROM Contact
       WHERE Id != NULL AND Name != 'Hello'
-    ]) {
-    }
+    ]) {}
   }
 
   void trailingCommentAfterStatement() {
@@ -352,14 +346,11 @@ class Comments {
 
     switch on s {
       // January comment
-      when JANUARY {
-      }
+      when JANUARY {}
       // February comment
-      when FEBRUARY {
-      }
+      when FEBRUARY {}
       // Default
-      when else {
-      }
+      when else {}
     }
 
     switch on s {
@@ -379,14 +370,11 @@ class Comments {
 
     switch on s {
       /* January comment */
-      when JANUARY {
-      }
+      when JANUARY {}
       /* February comment */
-      when FEBRUARY {
-      }
+      when FEBRUARY {}
       /* Default */
-      when else {
-      }
+      when else {}
     }
   }
 

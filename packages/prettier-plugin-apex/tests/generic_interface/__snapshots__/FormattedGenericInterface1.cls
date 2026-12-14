@@ -1,2 +1,1 @@
-interface GenericInterface<T> extends AnotherInterface<T> {
-}
+interface GenericInterface<T> extends AnotherInterface<T> {}

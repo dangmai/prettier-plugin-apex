@@ -3,5 +3,4 @@
 /**
  * First ApexDoc
  */
-interface CommentsBeforeInterfaceDeclaration {
-}
+interface CommentsBeforeInterfaceDeclaration {}

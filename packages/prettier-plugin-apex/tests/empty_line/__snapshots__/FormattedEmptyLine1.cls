@@ -3,22 +3,15 @@ class EmptyLine {
 
   String b;
 
-  String a {
-    get {
-    }
-  }
-  String a {
-    get {
-    }
-  }
+  String a { get {} }
+  String a { get {} }
 
   enum NUMBER {
     ONE,
     TWO
   }
 
-  enum NUMBER {
-  }
+  enum NUMBER {}
   void blockStatement() {}
 
   void variableDeclarations() {
@@ -198,36 +191,27 @@ class EmptyLine {
   }
 
   void forLoop() {
-    for (String a : listA) {
-    }
+    for (String a : listA) {}
 
-    for (String a : listA) {
-    }
+    for (String a : listA) {}
 
-    for (String a : listA) {
-    }
+    for (String a : listA) {}
   }
 
   void whileLoop() {
-    while (i < 5) {
-    }
+    while (i < 5) {}
 
-    while (i < 5) {
-    }
+    while (i < 5) {}
 
-    while (i < 5) {
-    }
+    while (i < 5) {}
   }
 
   void doLoop() {
-    do {
-    } while (i < 5);
+    do {} while (i < 5);
 
-    do {
-    } while (i < 5);
+    do {} while (i < 5);
 
-    do {
-    } while (i < 5);
+    do {} while (i < 5);
   }
 
   class ClassDeclaration {
@@ -237,19 +221,15 @@ class EmptyLine {
   }
 
   class InnerClassTwo {
-    interface InnerInterfaceMember {
-    }
+    interface InnerInterfaceMember {}
 
-    interface InnerInterfaceMemberTwo {
-    }
+    interface InnerInterfaceMemberTwo {}
   }
 
   class InnerClassThree {
-    enum InnerEnumMember {
-    }
+    enum InnerEnumMember {}
 
-    enum InnerEnumMemberTwo {
-    }
+    enum InnerEnumMemberTwo {}
   }
 
   class InnerClassFour {
@@ -264,8 +244,7 @@ class EmptyLine {
     String fieldMemberTwo;
   }
 
-  interface InterfaceDeclaration {
-  }
+  interface InterfaceDeclaration {}
 
   void switchStatement() {
     switch on i {
@@ -275,13 +254,11 @@ class EmptyLine {
     }
 
     switch on i {
-      when 1 {
-      }
+      when 1 {}
     }
 
     switch on i {
-      when 1 {
-      }
+      when 1 {}
     }
   }
 

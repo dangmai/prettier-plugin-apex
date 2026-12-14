@@ -1433,11 +1433,11 @@ function handleTriggerDeclarationUnit(
     },
   );
   if (danglingCommentDocs.length > 0) {
-    parts.push(indent([hardline, ...danglingCommentDocs]));
+    parts.push(indent([hardline, ...danglingCommentDocs]), hardline);
   } else if (memberDocs.length > 0) {
-    parts.push(indent([hardline, ...memberDocs]));
+    parts.push(indent([hardline, ...memberDocs]), hardline);
   }
-  parts.push(dedent([hardline, "}"]));
+  parts.push("}");
   return parts;
 }
 
@@ -1490,11 +1490,11 @@ function handleInterfaceDeclaration(
   parts.push(" ");
   parts.push("{");
   if (danglingCommentDocs.length > 0) {
-    parts.push(indent([hardline, ...danglingCommentDocs]));
+    parts.push(indent([hardline, ...danglingCommentDocs]), hardline);
   } else if (memberDocs.length > 0) {
-    parts.push(indent([hardline, ...memberDocs]));
+    parts.push(indent([hardline, ...memberDocs]), hardline);
   }
-  parts.push([hardline, "}"]);
+  parts.push("}");
   return parts;
 }
 
@@ -1923,11 +1923,11 @@ function handleEnumDeclaration(
   parts.push(" ");
   parts.push("{");
   if (danglingCommentDocs.length > 0) {
-    parts.push(indent([hardline, ...danglingCommentDocs]));
+    parts.push(indent([hardline, ...danglingCommentDocs]), hardline);
   } else if (memberDocs.length > 0) {
-    parts.push(indent([hardline, join([",", hardline], memberDocs)]));
+    parts.push(indent([hardline, join([",", hardline], memberDocs)]), hardline);
   }
-  parts.push([hardline, "}"]);
+  parts.push("}");
   return parts;
 }
 
@@ -2044,6 +2044,48 @@ function handleRunAsBlock(
   return parts;
 }
 
+const ONE_LINE_EMPTY_BLOCK_OWNERS = new Set<string>([
+  APEX_TYPES.METHOD_DECLARATION,
+  APEX_TYPES.PROPERTY_GETTER,
+  APEX_TYPES.PROPERTY_SETTER,
+  APEX_TYPES.STATEMENT_BLOCK_MEMBER,
+  APEX_TYPES.STATIC_STATEMENT_BLOCK_MEMBER,
+  APEX_TYPES.FOR_LOOP,
+  APEX_TYPES.WHILE_LOOP,
+  APEX_TYPES.DO_LOOP,
+  APEX_TYPES.VALUE_WHEN,
+  APEX_TYPES.TYPE_WHEN,
+  APEX_TYPES.ELSE_WHEN,
+]);
+
+/**
+ * Whether an empty block prints as `{}`. Like Prettier, function and loop
+ * bodies, initializers, switch cases, and a `catch` without `finally` do, while
+ * `if`/`else`/`try`/`finally` bodies keep `{` and `}` on separate lines:
+ * https://github.com/prettier/prettier/blob/f283d7f33a8bfc1e1812e3d70a4192d3c33715dc/src/language-js/print/block.js#L35-L56
+ */
+function shouldPrintEmptyBlockOnOneLine(
+  path: AstPath<Enriched<jorje.BlockStmnt>>,
+): boolean {
+  let owner = getParentNode(path);
+  // Optional bodies (methods, accessors, for/while loops) sit under stmnt.value.
+  if (owner && !owner["@class"]) {
+    owner = getParentNode(path, 1);
+  }
+  const ownerClass = owner?.["@class"];
+  if (ownerClass === undefined) {
+    return false;
+  }
+  if (ownerClass === APEX_TYPES.CATCH_BLOCK) {
+    const tryBlock = getParentNode(path, 1);
+    return (
+      tryBlock?.["@class"] === APEX_TYPES.TRY_CATCH_FINALLY_BLOCK &&
+      !tryBlock.finallyBlock.value
+    );
+  }
+  return ONE_LINE_EMPTY_BLOCK_OWNERS.has(ownerClass);
+}
+
 function handleBlockStatement(
   path: AstPath<Enriched<jorje.BlockStmnt>>,
   print: PrintFn,
@@ -2083,10 +2125,7 @@ function handleBlockStatement(
         parts.push(hardline);
       }
     }
-  } else if (
-    getParentNode(path, 1)?.["@class"] === APEX_TYPES.METHOD_DECLARATION
-  ) {
-    // Method and constructor bodies sit under stmnt.value.
+  } else if (shouldPrintEmptyBlockOnOneLine(path)) {
     return "{}";
   }
   parts.push(dedent(hardline));

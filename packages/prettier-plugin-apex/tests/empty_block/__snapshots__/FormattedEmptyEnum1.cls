@@ -1,2 +1,1 @@
-enum Season {
-}
+enum Season {}

@@ -1,2 +1,1 @@
-trigger myAccountTrigger on Account(before delete) {
-}
+trigger myAccountTrigger on Account(before delete) {}
