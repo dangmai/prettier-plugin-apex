@@ -669,8 +669,8 @@ packages:
       '@types/node':
         optional: true
 
-  '@inquirer/external-editor@4.0.0':
-    resolution: {integrity: sha512-/e75oDjQzMygyqwgwaD03KwZ3pj4+1NJbEf6T0eTG5DX246XwXmKF85YOD39QnPo5a764zyrcWN52pppgSQllQ==}
+  '@inquirer/external-editor@4.0.1':
+    resolution: {integrity: sha512-3ur1a5gM+L/BquqQzYbCy5WVkWqUNcmmCOlYZjwad6MfLnWvHCqP9+YTqNk4SRBqaWeDztLiWbsSJ3GB9cg7Zg==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       '@types/node': '>=18'
@@ -2480,7 +2480,7 @@ snapshots:
   '@inquirer/editor@6.0.0(@types/node@22.19.19)':
     dependencies:
       '@inquirer/core': 13.0.0(@types/node@22.19.19)
-      '@inquirer/external-editor': 4.0.0(@types/node@22.19.19)
+      '@inquirer/external-editor': 4.0.1(@types/node@22.19.19)
       '@inquirer/type': 5.0.0(@types/node@22.19.19)
     optionalDependencies:
       '@types/node': 22.19.19
@@ -2492,7 +2492,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 22.19.19
 
-  '@inquirer/external-editor@4.0.0(@types/node@22.19.19)':
+  '@inquirer/external-editor@4.0.1(@types/node@22.19.19)':
     dependencies:
       chardet: 2.2.0
       iconv-lite: 0.7.3
