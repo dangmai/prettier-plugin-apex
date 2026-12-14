@@ -198,8 +198,8 @@ importers:
         specifier: 5.0.7
         version: 5.0.7(debug@4.4.3(supports-color@7.2.0))(nx@24.1.1(typescript@7.0.2))
       '@tsconfig/node22':
-        specifier: 22.0.7
-        version: 22.0.7
+        specifier: 22.0.8
+        version: 22.0.8
       '@types/node':
         specifier: 22.19.19
         version: 22.19.19
@@ -1040,8 +1040,8 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@tsconfig/node22@22.0.7':
-    resolution: {integrity: sha512-xnYM5q+HTeLm+jRBIB7Mu61OyOmNpgzPmJuhwPODSyITDPIWVK2TXxn/+O5fJ4n/P0u/gPsgSyPw/Dl3Cz/L4g==}
+  '@tsconfig/node22@22.0.8':
+    resolution: {integrity: sha512-l0JRIZDVOduDmdmT2785f5vjfJFggs3myL09gg+kH3m8TOM90Xk36kIpMEef6ZFYb4RmkeCEP600HuoGtZvHTA==}
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -2770,7 +2770,7 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@tsconfig/node22@22.0.7': {}
+  '@tsconfig/node22@22.0.8': {}
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
