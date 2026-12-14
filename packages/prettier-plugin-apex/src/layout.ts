@@ -54,6 +54,11 @@ export function getBinaryishKind(
   return LOGICAL_OPERATORS.has(getOperator(node)) ? "logical" : "binary";
 }
 
+/**
+ * Apex binary-ish operator precedence, lowest first, as jorje parses it
+ * (checked for every pair of operators). Used to flatten operands and add
+ * clarifying parentheses, never to restructure the tree.
+ */
 const PRECEDENCE = new Map<string, number>();
 [
   ["??"],
@@ -63,7 +68,8 @@ const PRECEDENCE = new Map<string, number>();
   ["^"],
   ["&"],
   // Unlike JS and Java, Apex gives equality and relational operators the same
-  // precedence: jorje parses `a == b < c` as `(a == b) < c`.
+  // precedence. For `a > b == c > d`, JS parses (a > b) == (c > d), but jorje
+  // parses ((a > b) == c) > d. Clarifying parentheses make that visible.
   ["==", "===", "!=", "!==", "<>", "<", ">", "<=", ">="],
   [">>", "<<", ">>>"],
   ["+", "-"],
