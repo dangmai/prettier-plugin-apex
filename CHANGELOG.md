@@ -13,7 +13,7 @@
   - Multiple variable declarators go on separate lines when any has a value.
 - Print empty class, constructor, and method bodies as `{}` ([#1950](https://github.com/dangmai/prettier-plugin-apex/issues/1950)) - thanks to @gezerui888.
 - Print other empty bodies as `{}` like Prettier does: interfaces, enums, triggers, initializers, property accessors, loops, `when` blocks and `catch` blocks without `finally`. Empty `if`/`else`/`try`/`finally` bodies are unchanged, and a property with empty accessors can now fit on one line, e.g. `Integer p { get {} set {} }`.
-- Keep a `/* */` comment before the closing `)` of a parameter list or condition after the node it follows, instead of moving it into the body on the next format ([#1342](https://github.com/dangmai/prettier-plugin-apex/issues/1342)).
+- Keep a `/* */` comment before the closing `)` of a parameter list or condition after the node it follows, instead of moving it into the body on the next format ([#1342](https://github.com/dangmai/prettier-plugin-apex/issues/1342)). A comment after an array index (`a[0] /* c */`) no longer moves inside the brackets, and a comment in a `for` loop's init clause no longer garbles the loop.
 
 ## Internal Changes
 

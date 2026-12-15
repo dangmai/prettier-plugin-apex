@@ -132,9 +132,12 @@ export function canAttachComment(node: EnrichedApexNode): boolean {
   // Comment nodes (which carry a `location`, not a `loc`) and any node without a
   // `loc` can't have comments attached. Check `@class` before narrowing on `loc`
   // so the comment comparisons run against the full node union.
+  // ForInit prints as a [name, value] pair that its parent joins, so a comment
+  // attached to it would be spliced into the pair; let it go to a child.
   return (
     node["@class"] !== APEX_TYPES.INLINE_COMMENT &&
     node["@class"] !== APEX_TYPES.BLOCK_COMMENT &&
+    node["@class"] !== APEX_TYPES.FOR_INIT &&
     "loc" in node &&
     node.loc != null
   );
@@ -274,18 +277,23 @@ function handleBlockStatementLeadingComment(
   // A block comment before the closing `)` of a parameter list or condition
   // stays after the node it follows, like Prettier does. Moving it into the
   // block on one pass but not the other makes formatting unstable.
-  // A trailing comment on a for loop's init clause is misprinted, so that one
-  // still moves into the block.
+  // After a `;` (an empty for loop update, `for (i = 0;; /* c */`) there is
+  // no node to trail, so that comment still moves into the block.
+  const location = comment.location;
+  const previousIndex =
+    location?.startIndex === undefined
+      ? false
+      : skipWhitespace(sourceCode, location.startIndex - 1, {
+          backwards: true,
+        });
   if (
     precedingNode &&
-    precedingNode["@class"] !== APEX_TYPES.FOR_INIT &&
     comment.placement !== "ownLine" &&
     comment["@class"] === APEX_TYPES.BLOCK_COMMENT &&
-    comment.location?.endIndex !== undefined &&
-    getNextNonSpaceNonCommentCharacter(
-      sourceCode,
-      comment.location.endIndex,
-    ) === ")"
+    previousIndex !== false &&
+    sourceCode.charAt(previousIndex) !== ";" &&
+    location?.endIndex !== undefined &&
+    getNextNonSpaceNonCommentCharacter(sourceCode, location.endIndex) === ")"
   ) {
     addTrailingComment(precedingNode, comment);
     return true;
@@ -376,22 +384,6 @@ function handleArrayIndexTrailingComment(
   ) {
     return false;
   }
-  // The array expression is the enclosing node, or the object of the
-  // enclosing member access or call (`a[0] // c\n.b()`).
-  let arrayExpr: unknown = enclosingNode;
-  if (
-    enclosingNode["@class"] !== APEX_TYPES.ARRAY_EXPRESSION &&
-    "dottedExpr" in enclosingNode
-  ) {
-    arrayExpr = enclosingNode.dottedExpr.value;
-  }
-  const array = arrayExpr as jorje.ArrayExpr | undefined;
-  if (
-    array?.["@class"] !== APEX_TYPES.ARRAY_EXPRESSION ||
-    array.index !== precedingNode
-  ) {
-    return false;
-  }
   const between = sourceCode.slice(
     precedingNode.loc.endIndex,
     comment.location.startIndex,
@@ -399,8 +391,44 @@ function handleArrayIndexTrailingComment(
   if (!between.includes("]")) {
     return false;
   }
+  const array = findArrayExpressionWithIndex(enclosingNode, precedingNode);
+  if (!array) {
+    return false;
+  }
   addTrailingComment(array, comment);
   return true;
+}
+
+/**
+ * The array expression whose index is `index`, somewhere under `root`. It is
+ * usually the enclosing node or the object of the enclosing member access or
+ * call (`a[0] // c\n.b()`), but for a comment after `a[0]` in an `if`
+ * condition the enclosing node is the `if` itself.
+ */
+function findArrayExpressionWithIndex(
+  root: object,
+  index: object,
+): jorje.ArrayExpr | undefined {
+  const stack: unknown[] = [root];
+  while (stack.length) {
+    const node = stack.pop();
+    if (!node || typeof node !== "object") {
+      continue;
+    }
+    if (
+      (node as { "@class"?: string })["@class"] ===
+        APEX_TYPES.ARRAY_EXPRESSION &&
+      (node as jorje.ArrayExpr).index === index
+    ) {
+      return node as jorje.ArrayExpr;
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== "comments" && key !== "loc") {
+        stack.push(value);
+      }
+    }
+  }
+  return undefined;
 }
 
 // #1946 - when a comment is between the `continue`/`break`/`return` statement and

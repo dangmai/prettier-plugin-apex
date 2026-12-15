@@ -17,6 +17,19 @@ public class A {
       /* no update */
       next();
     }
+    for (Integer i = 0 /* no update */;;) {
+      next();
+    }
+    for (Integer i = 0 /* start */;;) {
+      next();
+    }
+    for (Integer i = 0, j = 1 /* two */; i < j; i++) {
+      next();
+    }
+    if (values[0] /* first */) {
+      next();
+    }
+    process(values[0] /* first */);
   }
   public A(
     boolean bolInsert,
