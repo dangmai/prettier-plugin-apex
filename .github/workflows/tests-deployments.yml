@@ -261,12 +261,33 @@ jobs:
           path: |
             .nx
           key: ${{ matrix.os }}-nx-build-native-${{ hashFiles('packages/apex-ast-serializer/parser/**/*.java', 'packages/apex-ast-serializer/parser/**/*.properties', 'packages/apex-ast-serializer/parser/build.gradle', 'packages/apex-ast-serializer/libs/*.jar', 'packages/apex-ast-serializer/tools/build-native-binary.mjs') }}
-      - name: Build Linux musl toolchain
+      - name: Get runner image
         if: matrix.os == 'ubuntu-latest'
+        id: image
+        run: echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
+      # build-musl-toolchain.sh downloads musl from musl.libc.org, which is
+      # often unreachable, so cache the built toolchain. The script pins the
+      # musl/zlib versions and build flags, and the runner image pins the GCC
+      # the libraries are compiled with (musl-gcc also calls it at link time).
+      - name: Restore Linux musl toolchain
+        if: matrix.os == 'ubuntu-latest'
+        id: musl-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: packages/apex-ast-serializer/musl-toolchain
+          key: musl-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.os }}-${{ hashFiles('packages/apex-ast-serializer/tools/build-musl-toolchain.sh') }}
+      - name: Build Linux musl toolchain
+        if: matrix.os == 'ubuntu-latest' && steps.musl-cache.outputs.cache-hit != 'true'
         run: pnpm nx run apex-ast-serializer:build:musl
         env:
           NX_KEY: ${{ steps.nx_secret.outputs.available == 'true' && secrets.NX_KEY || '' }}
           NX_NO_CLOUD: ${{ steps.nx_secret.outputs.available == 'true' && 'false' || 'true' }}
+      - name: Save Linux musl toolchain
+        if: matrix.os == 'ubuntu-latest' && steps.musl-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: packages/apex-ast-serializer/musl-toolchain
+          key: ${{ steps.musl-cache.outputs.cache-primary-key }}
       - name: Build native executable
         run: pnpm nx run apex-ast-serializer:build:native
         env:

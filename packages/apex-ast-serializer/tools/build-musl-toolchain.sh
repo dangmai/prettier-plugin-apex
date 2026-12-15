@@ -13,20 +13,20 @@ ZLIB_VERSION="1.4"
 export MUSL_HOME=$PWD/musl-toolchain
 
 # Download musl and zlib sources:
-curl -O https://musl.libc.org/releases/musl-${MUSL_VERSION}.tar.gz
-curl -LO https://github.com/madler/zlib/releases/download/v${ZLIB_VERSION}/zlib-${ZLIB_VERSION}.tar.gz
+curl --retry 3 --retry-all-errors --connect-timeout 30 -O https://musl.libc.org/releases/musl-${MUSL_VERSION}.tar.gz
+curl --retry 3 --retry-all-errors --connect-timeout 30 -LO https://github.com/madler/zlib/releases/download/v${ZLIB_VERSION}/zlib-${ZLIB_VERSION}.tar.gz
 
 # Build musl from source
 tar -xzvf musl-${MUSL_VERSION}.tar.gz
 pushd musl-${MUSL_VERSION}
-./configure --prefix=$MUSL_HOME --static
+./configure --prefix="$MUSL_HOME" --static
 # The next operation may require privileged access to system resources, so use sudo
 # sudo make && make install
 make && make install
 popd
 
 # Install a symlink for use by native-image
-ln -sf $MUSL_HOME/bin/musl-gcc $MUSL_HOME/bin/x86_64-linux-musl-gcc
+ln -sf "$MUSL_HOME/bin/musl-gcc" "$MUSL_HOME/bin/x86_64-linux-musl-gcc"
 
 # GCC 14+ emits an internal "-latomic_asneeded" spec token that musl-gcc's -specs
 # override leaks straight through to ld ("cannot find -latomic_asneeded"), because it
@@ -50,7 +50,7 @@ pushd zlib-${ZLIB_VERSION}
 # yet -- 1.3.2, pinned above, still reproduces. Next time renovate bumps ZLIB_VERSION,
 # retest the native build without these flags and drop them if it's clean.
 CC=musl-gcc CFLAGS="-Wno-implicit-function-declaration -Wno-implicit-int -Wno-int-conversion" \
-  ./configure --prefix=$MUSL_HOME --static
+  ./configure --prefix="$MUSL_HOME" --static
 make && make install
 popd
 
