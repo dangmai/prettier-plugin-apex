@@ -3741,13 +3741,24 @@ function handleWhereCompoundExpression(
 
   const operatorDoc: Doc = path.call(print, "op");
   const expressionDocs: Doc[] = path.map(print, "expr");
-  const joined = join([line, operatorDoc, " "], expressionDocs);
-  if (isNestedExpression && !isSamePrecedenceWithParent) {
-    // A parenthesized group breaks on its own and hangs its continuation
-    // lines one level deeper, like Prettier's `a && (b ||\n    c)`.
-    return group(["(", indent(joined), ")"]);
+  if (!isNestedExpression || isSamePrecedenceWithParent) {
+    return join([line, operatorDoc, " "], expressionDocs);
   }
-  return joined;
+  // A parenthesized group breaks on its own and hangs its continuation
+  // lines one level deeper, like Prettier's `a && (b ||\n    c)`.
+  const [firstDoc, ...restDocs] = expressionDocs;
+  // A line comment after the last condition would otherwise be printed after
+  // the `)` and attach outside the group on the next format.
+  const closingLine = hasTrailingLineComment(node.expr.at(-1))
+    ? softline
+    : "";
+  return group([
+    "(",
+    firstDoc ?? "",
+    indent(restDocs.map((doc) => [line, operatorDoc, " ", doc])),
+    closingLine,
+    ")",
+  ]);
 }
 
 function handleWhereUnaryExpression(

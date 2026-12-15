@@ -64,6 +64,34 @@ public class A {
     ];
   }
 
+  void trailingCommentInGroup() {
+    List<Account> accounts = [
+      SELECT Id
+      FROM Account
+      WHERE
+        Name = 'a'
+        AND (Name = 'b'
+          OR Name = 'c' // trailing
+        )
+        AND Id != NULL
+    ];
+  }
+
+  void firstConditionBreaks() {
+    List<Account> accounts = [
+      SELECT Id
+      FROM Account
+      WHERE
+        Name = 'a'
+        AND (Id IN (
+          SELECT AccountId
+          FROM Contact
+          WHERE Name = 'Some long contact name'
+        )
+          OR Name = 'Some other long account name')
+    ];
+  }
+
   void havingGroup() {
     List<AggregateResult> results = [
       SELECT LeadSource, COUNT(Name)

@@ -27,6 +27,15 @@ public class A {
     List<Account> accounts = [SELECT Id FROM Account WHERE Name = 'Acme' AND (NOT (BillingCountry IN :someVeryLongCountryList OR ShippingCountry IN :anotherVeryLongCountryList))];
   }
 
+  void trailingCommentInGroup() {
+    List<Account> accounts = [SELECT Id FROM Account WHERE Name = 'a' AND (Name = 'b' OR Name = 'c' // trailing
+    ) AND Id != null];
+  }
+
+  void firstConditionBreaks() {
+    List<Account> accounts = [SELECT Id FROM Account WHERE Name = 'a' AND (Id IN (SELECT AccountId FROM Contact WHERE Name = 'Some long contact name') OR Name = 'Some other long account name')];
+  }
+
   void havingGroup() {
     List<AggregateResult> results = [SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING COUNT(Name) > 100 AND (LeadSource = 'Some Long Lead Source Name' OR LeadSource = 'Another Long Lead Source')];
   }
