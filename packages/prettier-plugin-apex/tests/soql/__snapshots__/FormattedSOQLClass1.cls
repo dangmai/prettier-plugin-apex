@@ -28,11 +28,9 @@ class SOQLClass {
       SELECT Id
       FROM Contact
       WHERE
-        (Name = 'Hi'
-        OR Name = 'Hello')
+        (Name = 'Hi' OR Name = 'Hello')
         AND NAME != 'World'
-        AND (NOT (Name = 'Oops'
-        OR Name = 'Another'))
+        AND (NOT (Name = 'Oops' OR Name = 'Another'))
       ORDER BY Name NULLS LAST
     ];
     Account[] comparisonOperators = [
@@ -40,16 +38,16 @@ class SOQLClass {
       FROM Account
       WHERE
         (Name = 'Hi'
-        OR Name != 'Hello'
-        OR Name LIKE '%Hi%'
-        OR Name IN ('Test', 'World')
-        OR NAME NOT IN ('Tada', 'No')
-        OR MultiPicklist__c INCLUDES ('AAA;BBB', 'CCC')
-        OR MultiPicklist__c EXCLUDES ('DDD', 'EEE;FFF'))
+          OR Name != 'Hello'
+          OR Name LIKE '%Hi%'
+          OR Name IN ('Test', 'World')
+          OR NAME NOT IN ('Tada', 'No')
+          OR MultiPicklist__c INCLUDES ('AAA;BBB', 'CCC')
+          OR MultiPicklist__c EXCLUDES ('DDD', 'EEE;FFF'))
         AND (Employees < 100
-        OR Employees > 101
-        OR Employees >= 200
-        OR Employees <= 120)
+          OR Employees > 101
+          OR Employees >= 200
+          OR Employees <= 120)
     ];
 
     Test__Contract__c[] longFunction = [
@@ -508,8 +506,7 @@ class SOQLClass {
       SELECT id
       FROM Account
       WHERE
-        (Name = 'Test Account'
-        OR Name = 'Test Account 2')
+        (Name = 'Test Account' OR Name = 'Test Account 2')
         AND Status = 'Active'
     ];
     Account[] accounts = [
@@ -525,8 +522,7 @@ class SOQLClass {
       SELECT id
       FROM Account
       WHERE
-        (Name = 'Test Account'
-        OR Name = 'Test Account 2')
+        (Name = 'Test Account' OR Name = 'Test Account 2')
         AND Status = 'Active'
         AND Status != 'Inactive'
     ];

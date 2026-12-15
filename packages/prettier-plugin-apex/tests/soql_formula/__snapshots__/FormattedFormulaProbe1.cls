@@ -31,8 +31,7 @@ class FormulaProbe {
       SELECT Id, Name
       FROM Account
       WHERE
-        (FORMULA('NumberOfEmployees * 1000') > 50000
-        OR Type = 'Prospect')
+        (FORMULA('NumberOfEmployees * 1000') > 50000 OR Type = 'Prospect')
         AND FORMULA('AnnualRevenue - Expenses__c') > 0
     ];
   }

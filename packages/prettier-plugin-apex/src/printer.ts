@@ -3739,18 +3739,15 @@ function handleWhereCompoundExpression(
     parentNode.op &&
     nodeOp === parentNode.op["@class"];
 
-  const parts: Doc[] = [];
-
-  if (isNestedExpression && !isSamePrecedenceWithParent) {
-    parts.push("(");
-  }
   const operatorDoc: Doc = path.call(print, "op");
   const expressionDocs: Doc[] = path.map(print, "expr");
-  parts.push(join([line, operatorDoc, " "], expressionDocs));
+  const joined = join([line, operatorDoc, " "], expressionDocs);
   if (isNestedExpression && !isSamePrecedenceWithParent) {
-    parts.push(")");
+    // A parenthesized group breaks on its own and hangs its continuation
+    // lines one level deeper, like Prettier's `a && (b ||\n    c)`.
+    return group(["(", indent(joined), ")"]);
   }
-  return parts;
+  return joined;
 }
 
 function handleWhereUnaryExpression(
