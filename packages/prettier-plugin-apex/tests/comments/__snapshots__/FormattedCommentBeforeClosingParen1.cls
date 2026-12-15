@@ -13,8 +13,7 @@ public class A {
     while (shouldContinue /* && hasMore */) {
       next();
     }
-    for (Integer i = 0;;) {
-      /* no update */
+    for (Integer i = 0 /* no update */;;) {
       next();
     }
     for (Integer i = 0 /* no update */;;) {

@@ -277,21 +277,11 @@ function handleBlockStatementLeadingComment(
   // A block comment before the closing `)` of a parameter list or condition
   // stays after the node it follows, like Prettier does. Moving it into the
   // block on one pass but not the other makes formatting unstable.
-  // After a `;` (an empty for loop update, `for (i = 0;; /* c */`) there is
-  // no node to trail, so that comment still moves into the block.
   const location = comment.location;
-  const previousIndex =
-    location?.startIndex === undefined
-      ? false
-      : skipWhitespace(sourceCode, location.startIndex - 1, {
-          backwards: true,
-        });
   if (
     precedingNode &&
     comment.placement !== "ownLine" &&
     comment["@class"] === APEX_TYPES.BLOCK_COMMENT &&
-    previousIndex !== false &&
-    sourceCode.charAt(previousIndex) !== ";" &&
     location?.endIndex !== undefined &&
     getNextNonSpaceNonCommentCharacter(sourceCode, location.endIndex) === ")"
   ) {
