@@ -16,6 +16,7 @@ const {
   addDanglingComment,
   addLeadingComment,
   addTrailingComment,
+  getNextNonSpaceNonCommentCharacter,
   hasNewlineInRange,
   skipWhitespace,
 } = prettier.util;
@@ -261,13 +262,30 @@ function handleWhereExpression(
  */
 function handleBlockStatementLeadingComment(
   comment: AnnotatedComment,
+  sourceCode: string,
 ): boolean {
-  const { followingNode } = comment;
+  const { precedingNode, followingNode } = comment;
   if (
     !followingNode ||
     followingNode["@class"] !== APEX_TYPES.BLOCK_STATEMENT
   ) {
     return false;
+  }
+  // A block comment before the closing `)` of a parameter list or condition
+  // stays after the node it follows, like Prettier does. Moving it into the
+  // block on one pass but not the other makes formatting unstable.
+  if (
+    precedingNode &&
+    comment.placement !== "ownLine" &&
+    comment["@class"] === APEX_TYPES.BLOCK_COMMENT &&
+    comment.location?.endIndex !== undefined &&
+    getNextNonSpaceNonCommentCharacter(
+      sourceCode,
+      comment.location.endIndex,
+    ) === ")"
+  ) {
+    addTrailingComment(precedingNode, comment);
+    return true;
   }
   if (followingNode.stmnts.length) {
     addLeadingComment(followingNode.stmnts[0], comment);
@@ -459,7 +477,7 @@ export function handleOwnLineComment(
   return (
     handleArrayIndexTrailingComment(comment, sourceCode) ||
     handleDanglingComment(comment) ||
-    handleBlockStatementLeadingComment(comment) ||
+    handleBlockStatementLeadingComment(comment, sourceCode) ||
     handleWhereExpression(comment, sourceCode) ||
     handleModifierPrettierIgnoreComment(comment) ||
     handleLongChainComment(comment)
@@ -484,7 +502,7 @@ export function handleEndOfLineComment(
     handleArrayIndexTrailingComment(comment, sourceCode) ||
     handleDanglingComment(comment) ||
     handleBinaryishExpressionRightChildTrailingComment(comment) ||
-    handleBlockStatementLeadingComment(comment) ||
+    handleBlockStatementLeadingComment(comment, sourceCode) ||
     handleWhereExpression(comment, sourceCode) ||
     handleModifierPrettierIgnoreComment(comment) ||
     handleLongChainComment(comment) ||

@@ -204,8 +204,10 @@ class Comments {
       // Trailing EOL Inline comment
       System.debug('Hello');
     }
-    for (Contact a : [SELECT Id FROM Contact]) {
-      /* Trailing EOL Block comment */
+    for (Contact a : [
+      SELECT Id
+      FROM Contact
+    ] /* Trailing EOL Block comment */) {
       System.debug('Hello');
     }
     for (
