@@ -250,6 +250,9 @@ jobs:
           java-version: "23"
           distribution: "graalvm"
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          # Reuse downloaded Gradle dependencies; Maven Central rate-limits
+          # (HTTP 429) the shared runner IPs.
+          cache: gradle
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Grant execute permission for gradlew
