@@ -6,6 +6,10 @@ public class A {
     while (shouldContinue /* && hasMore */) {
       next();
     }
+    for (Integer i = 0;; /* no update */
+    ) {
+      next();
+    }
   }
   public A(boolean bolInsert, String strCOdigoOrganizacion /*, REP_obj_sociedad__c objSociedad*/) {
     return;

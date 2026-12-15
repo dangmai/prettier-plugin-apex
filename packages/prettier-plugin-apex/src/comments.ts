@@ -274,8 +274,11 @@ function handleBlockStatementLeadingComment(
   // A block comment before the closing `)` of a parameter list or condition
   // stays after the node it follows, like Prettier does. Moving it into the
   // block on one pass but not the other makes formatting unstable.
+  // A trailing comment on a for loop's init clause is misprinted, so that one
+  // still moves into the block.
   if (
     precedingNode &&
+    precedingNode["@class"] !== APEX_TYPES.FOR_INIT &&
     comment.placement !== "ownLine" &&
     comment["@class"] === APEX_TYPES.BLOCK_COMMENT &&
     comment.location?.endIndex !== undefined &&
