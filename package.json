@@ -29,7 +29,7 @@
     "prettier-plugin-java": "2.12.0",
     "prettier-plugin-organize-imports": "4.3.0",
     "semver": "7.8.6",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "7.0.2",
     "zx": "8.8.5"
   },
