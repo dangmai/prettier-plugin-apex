@@ -66,6 +66,15 @@ jobs:
       #    and modify them (or add more) to build your code if your project
       #    uses a compiled language
 
+      # Reuse downloaded Gradle dependencies; Maven Central rate-limits
+      # (HTTP 429) the shared runner IPs.
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+        if: ${{ matrix.language == 'java' }}
+
       - run: |
           cd packages/apex-ast-serializer
           ./gradlew clean build
