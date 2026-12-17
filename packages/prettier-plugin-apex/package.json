@@ -53,7 +53,7 @@
   "author": "Dang Mai <contact@dangmai.net>",
   "license": "MIT",
   "devDependencies": {
-    "@inquirer/prompts": "^9.0.0",
+    "@inquirer/prompts": "^10.0.0",
     "@types/wait-on": "5.3.4",
     "@vitest/coverage-v8": "5.1.2",
     "prettier": "catalog:",
