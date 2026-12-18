@@ -28,7 +28,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
       - name: Run create-jorje-jar.sh
         run: ./packages/apex-ast-serializer/tools/create-jorje-jar.sh
       - name: Create Pull Request
