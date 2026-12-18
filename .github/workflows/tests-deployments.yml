@@ -66,7 +66,9 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-          cache: gradle
+      # Caches Gradle deps; Maven Central rate-limits (HTTP 429) runner IPs.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
 
       # Starting with Node 17, DNS is resolved by order that the resolver
       # returns it. In Github Actions environment, there is a loopback IP
@@ -165,7 +167,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Run package tests
@@ -250,9 +251,9 @@ jobs:
           java-version: "23"
           distribution: "graalvm"
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          # Reuse downloaded Gradle dependencies; Maven Central rate-limits
-          # (HTTP 429) the shared runner IPs.
-          cache: gradle
+      # Caches Gradle deps; Maven Central rate-limits (HTTP 429) runner IPs.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Grant execute permission for gradlew
@@ -355,7 +356,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
+      # Caches Gradle deps; Maven Central rate-limits (HTTP 429) runner IPs.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

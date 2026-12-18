@@ -112,9 +112,9 @@ jobs:
           java-version: "23"
           distribution: graalvm
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          # Reuse downloaded Gradle dependencies; Maven Central rate-limits
-          # (HTTP 429) the shared runner IPs.
-          cache: gradle
+      # Caches Gradle deps; Maven Central rate-limits (HTTP 429) runner IPs.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
 
       # ---- head: build the native binary from source ----
       - name: Install head dependencies
