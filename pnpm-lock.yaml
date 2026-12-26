@@ -266,8 +266,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       use-debounce:
-        specifier: 10.1.1
-        version: 10.1.1(react@19.3.1)
+        specifier: 10.1.2
+        version: 10.1.2(react@19.3.1)
     devDependencies:
       '@types/react':
         specifier: 19.3.4
@@ -2099,8 +2099,8 @@ packages:
     resolution: {integrity: sha512-lzlXPoVB0Uy/FvTaUgX39RbixYiSKoc3JSoSf01+0c2B6FR3qdYIPN7Qjo/AV7n6sqLCk0509cT3LRj1oSZ1+A==}
     engines: {node: '>=20'}
 
-  use-debounce@10.1.1:
-    resolution: {integrity: sha512-kvds8BHR2k28cFsxW8k3nc/tRga2rs1RHYCqmmGqb90MEeE++oALwzh2COiuBLO1/QXiOuShXoSN2ZpWnMmvuQ==}
+  use-debounce@10.1.2:
+    resolution: {integrity: sha512-q+nNvuiazCf7pr1OAj/pnQQC7fR/pusukkaH0X7cWyAWyqt6E4/Pz4YGeI+6RtGTWkrucat2AHT9Pa5BDOfyXA==}
     engines: {node: '>= 16.0.0'}
     peerDependencies:
       react: '*'
@@ -3786,7 +3786,7 @@ snapshots:
 
   unicorn-magic@0.4.1: {}
 
-  use-debounce@10.1.1(react@19.3.1):
+  use-debounce@10.1.2(react@19.3.1):
     dependencies:
       react: 19.3.1
 
